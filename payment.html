@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>お支払い｜京都藝術通信教育部</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .pay-layout {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    @media (max-width: 1180px) {
+      .pay-layout { grid-template-columns: 1fr; }
+    }
+
+    .pay-card {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+    }
+
+    .plan-toggle {
+      display: flex;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: var(--space-4);
+    }
+
+    .plan-toggle__btn {
+      flex: 1;
+      padding: var(--space-3);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .plan-toggle__btn.is-active {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+      font-weight: 600;
+    }
+
+    .plan-options {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .plan-option {
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      cursor: pointer;
+      transition: all var(--transition-base);
+      position: relative;
+    }
+
+    .plan-option:hover {
+      border-color: var(--color-yamabuki);
+      background: rgba(201,168,91,0.04);
+    }
+
+    .plan-option.is-selected {
+      border-color: var(--color-shu);
+      background: rgba(185,74,72,0.03);
+    }
+
+    .plan-option.is-selected::before {
+      content: "";
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 18px;
+      height: 18px;
+      background: var(--color-shu);
+      border-radius: 50%;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E");
+      background-size: 12px;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .plan-option__badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--color-yamabuki);
+      color: white;
+      font-size: 9px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      letter-spacing: 0.15em;
+      font-weight: 600;
+    }
+
+    .plan-option.is-selected .plan-option__badge { display: none; }
+
+    .plan-option__header {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-2);
+      margin-bottom: var(--space-2);
+    }
+
+    .plan-option__name {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .plan-option__price {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--color-shu);
+    }
+
+    .plan-option__period { font-size: 12px; color: var(--text-muted); }
+    .plan-option__desc { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+
+    .plan-option__features {
+      margin-top: var(--space-3);
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .plan-option__feature {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .plan-option__feature svg {
+      width: 12px;
+      height: 12px;
+      color: var(--color-matcha);
+      flex-shrink: 0;
+    }
+
+    .card-input-wrap {
+      position: relative;
+    }
+    .card-input-wrap input {
+      padding-left: 48px !important;
+      font-family: var(--font-mono);
+      letter-spacing: 0.1em;
+    }
+    .card-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+    .card-icon svg { width: 20px; height: 20px; }
+
+    .card-brands {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      gap: 4px;
+      opacity: 0.4;
+    }
+    .card-brands span {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 5px;
+      background: white;
+      border: 1px solid var(--border-subtle);
+      border-radius: 3px;
+      letter-spacing: 0.05em;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: var(--space-2) 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .summary-row--total {
+      border-top: 1px solid var(--border-subtle);
+      margin-top: var(--space-3);
+      padding-top: var(--space-3);
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .secure-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      padding: var(--space-3);
+      background: rgba(107,124,90,0.08);
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      color: var(--color-matcha);
+      margin-top: var(--space-3);
+    }
+    .secure-badge svg { width: 16px; height: 16px; }
+
+    .payment-method-tabs {
+      display: flex;
+      gap: var(--space-2);
+      margin-bottom: var(--space-4);
+    }
+
+    .payment-method-tab {
+      flex: 1;
+      padding: var(--space-3);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .payment-method-tab.is-active {
+      border-color: var(--color-konjo);
+      background: rgba(26,58,92,0.03);
+    }
+    .payment-method-tab svg { width: 24px; height: 24px; color: var(--text-muted); }
+    .payment-method-tab.is-active svg { color: var(--color-konjo); }
+    .payment-method-tab span {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .payment-method-tab.is-active span { color: var(--color-konjo); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div data-mount="sidebar"></div>
+
+    <main class="app-main">
+      <div data-mount="topbar"></div>
+
+      <div class="page-content animate-fade-in">
+
+        <div class="page-header">
+          <div>
+            <div class="page-header__subtitle">Payment</div>
+            <h1 class="page-header__title">お支払い手続き</h1>
+            <p class="page-header__description">
+              安心の暗号化通信でクレジットカード情報を保護しています。Square 決済システムを利用しています。
+            </p>
+          </div>
+        </div>
+
+        <div class="pay-layout">
+
+          <!-- LEFT — Payment Form -->
+          <div>
+            <!-- Plan Selection -->
+            <div class="pay-card mb-4">
+              <h2 class="font-serif-display mb-4" style="font-size: 20px;">プランをお選びください</h2>
+
+              <div class="plan-toggle">
+                <button class="plan-toggle__btn is-active" id="tabOnetime" onclick="switchPlan('onetime')">買い切り</button>
+                <button class="plan-toggle__btn" id="tabSubscription" onclick="switchPlan('subscription')">月額会員</button>
+              </div>
+
+              <!-- One-time options -->
+              <div class="plan-options" id="planOnetime">
+                <div class="plan-option is-selected" onclick="selectPlan(this, 'single', 38000)">
+                  <div class="plan-option__header">
+                    <div class="plan-option__name">単科コース買い切り</div>
+                  </div>
+                  <div class="plan-option__price">¥38,000<span class="plan-option__period"> / 1コース</span></div>
+                  <div class="plan-option__desc" style="margin-top: 6px;">侘び寂びの哲学｜日本美学入門</div>
+
+                  <div class="plan-option__features">
+                    <div class="plan-option__feature">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>
+                      全12講の永久アクセス
+                    </div>
+                    <div class="plan-option__feature">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>
+                      修了証発行 (PDF)
+                    </div>
+                    <div class="plan-option__feature">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>
+                      講師とのDM・オンライン面談 3回
+                    </div>
+                  </div>
+                </div>
+
+                <div class="plan-option" onclick="selectPlan(this, 'bundle', 98000)">
+                  <div class="plan-option__badge">おすすめ</div>
+                  <div class="plan-option__header">
+                    <div class="plan-option__name">3科目バンドル</div>
+                  </div>
+                  <div class="plan-option__price">¥98,000<span class="plan-option__period"> / 3コース</span></div>
+                  <div class="plan-option__desc" style="margin-top: 6px;">¥16,000 お得 (14%割引)</div>
+
+                  <div class="plan-option__features">
+                    <div class="plan-option__feature">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>
+                      お選び 3コース永久アクセス
+                    </div>
+                    <div class="plan-option__feature">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>
+                      修了証 3通 + 卒業生コミュニティ
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Subscription options -->
+              <div class="plan-options" id="planSubscription" style="display: none;">
+                <div class="plan-option is-selected" onclick="selectPlan(this, 'monthly', 4800)">
+                  <div class="plan-option__header">
+                    <div class="plan-option__name">スタンダード</div>
+                  </div>
+                  <div class="plan-option__price">¥4,800<span class="plan-option__period"> / 月</span></div>
+                  <div class="plan-option__desc" style="margin-top: 6px;">いつでもキャンセル可能</div>
+
+                  <div class="plan-option__features">
+                    <div class="plan-option__feature">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>
+                      全コース見放題
+                    </div>
+                    <div class="plan-option__feature">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>
+                      月1回のオンライン面談
+                    </div>
+                  </div>
+                </div>
+
+                <div class="plan-option" onclick="selectPlan(this, 'annual', 48000)">
+                  <div class="plan-option__badge">2ヶ月分お得</div>
+                  <div class="plan-option__header">
+                    <div class="plan-option__name">年額プラン</div>
+                  </div>
+                  <div class="plan-option__price">¥48,000<span class="plan-option__period"> / 年 (¥4,000/月)</span></div>
+                  <div class="plan-option__desc" style="margin-top: 6px;">月額より16%お得</div>
+
+                  <div class="plan-option__features">
+                    <div class="plan-option__feature">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>
+                      全コース + 限定講座
+                    </div>
+                    <div class="plan-option__feature">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>
+                      毎月のオンライン面談無制限
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="pay-card">
+              <h2 class="font-serif-display mb-4" style="font-size: 20px;">お支払い方法</h2>
+
+              <div class="payment-method-tabs">
+                <div class="payment-method-tab is-active">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 11h20M6 16h3"/></svg>
+                  <span>クレジットカード</span>
+                </div>
+                <div class="payment-method-tab" style="opacity: 0.5; cursor: not-allowed;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="13" rx="2"/></svg>
+                  <span>銀行振込</span>
+                </div>
+                <div class="payment-method-tab" style="opacity: 0.5; cursor: not-allowed;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/></svg>
+                  <span>コンビニ払い</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">カード番号</label>
+                <div class="card-input-wrap">
+                  <div class="card-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 11h20"/></svg>
+                  </div>
+                  <input type="text" class="form-input" placeholder="1234 5678 9012 3456" maxlength="19" id="cardNumber" oninput="formatCardNumber(this)" />
+                  <div class="card-brands">
+                    <span style="color:#1A1F71;">VISA</span>
+                    <span style="color:#EB001B;">MC</span>
+                    <span style="color:#006FCF;">AMEX</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-2 gap-3">
+                <div class="form-group">
+                  <label class="form-label">有効期限</label>
+                  <input type="text" class="form-input" placeholder="MM / YY" maxlength="7" id="cardExpiry" oninput="formatExpiry(this)" style="font-family: var(--font-mono); letter-spacing: 0.1em;" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">セキュリティコード</label>
+                  <input type="text" class="form-input" placeholder="CVV" maxlength="4" id="cardCvv" style="font-family: var(--font-mono); letter-spacing: 0.1em;" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">カード名義 (半角ローマ字)</label>
+                <input type="text" class="form-input" placeholder="MARIKO YAMADA" style="font-family: var(--font-mono); text-transform: uppercase;" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">請求先郵便番号</label>
+                <input type="text" class="form-input" placeholder="606-8585" maxlength="8" style="max-width: 200px;" />
+              </div>
+
+              <div class="checkbox-row" style="display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-4); font-size: 13px; color: var(--text-secondary);">
+                <input type="checkbox" id="saveCard" checked style="width: 16px; height: 16px; accent-color: var(--color-shu);" />
+                <label for="saveCard">次回以降のお支払いのためにこのカード情報を保存する</label>
+              </div>
+
+              <div class="secure-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+                Squareによる256ビット暗号化通信で保護されています
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT — Order Summary -->
+          <div>
+            <div class="pay-card" style="position: sticky; top: calc(var(--header-h) + var(--space-4));">
+              <h3 class="font-serif-display mb-4" style="font-size: 16px; letter-spacing: 0.05em;">ご注文内容</h3>
+
+              <!-- Course preview -->
+              <div style="display: flex; gap: var(--space-3); padding: var(--space-3); background: var(--bg-secondary); border-radius: var(--radius-md); margin-bottom: var(--space-4);">
+                <div style="width: 64px; height: 64px; border-radius: var(--radius-sm); background-image: linear-gradient(135deg, rgba(26,58,92,0.4), rgba(185,74,72,0.4)), url('https://images.unsplash.com/photo-1545569341-9eb8b30979d9?w=400'); background-size: cover; background-position: center; flex-shrink: 0;"></div>
+                <div style="flex: 1; min-width: 0;">
+                  <div style="font-family: var(--font-serif); font-size: 13px; font-weight: 600; line-height: 1.4; margin-bottom: 4px;" id="orderCourseName">侘び寂びの哲学</div>
+                  <div style="font-size: 11px; color: var(--text-muted); line-height: 1.5;">中村 宗達 教授 / 全12講</div>
+                </div>
+              </div>
+
+              <div class="summary-row">
+                <span>講座料金</span>
+                <span id="summarySubtotal">¥38,000</span>
+              </div>
+              <div class="summary-row">
+                <span>消費税 (10%)</span>
+                <span id="summaryTax">¥3,800</span>
+              </div>
+              <div class="summary-row" style="color: var(--color-matcha);">
+                <span>新規入会割引</span>
+                <span>-¥2,000</span>
+              </div>
+              <div class="summary-row summary-row--total">
+                <span>合計</span>
+                <span id="summaryTotal">¥39,800</span>
+              </div>
+
+              <button class="btn btn--primary btn--lg" style="width: 100%; margin-top: var(--space-4);" onclick="completePay()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+                安全に支払う
+              </button>
+
+              <p style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: var(--space-3); line-height: 1.7;">
+                お支払いを完了することで、<br />
+                <a href="#" style="color: var(--color-ai); text-decoration: underline;">利用規約</a> および <a href="#" style="color: var(--color-ai); text-decoration: underline;">プライバシーポリシー</a> に同意したものとみなします。
+              </p>
+
+              <!-- Trust badges -->
+              <div style="display: flex; align-items: center; justify-content: space-around; padding-top: var(--space-4); margin-top: var(--space-4); border-top: 1px solid var(--border-subtle);">
+                <div style="text-align: center;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width: 24px; height: 24px; color: var(--text-muted); margin-bottom: 4px;"><path d="M12 2l8 4v6c0 5.5-3.5 10-8 12-4.5-2-8-6.5-8-12V6l8-4z"/></svg>
+                  <div style="font-size: 9px; color: var(--text-muted); letter-spacing: 0.1em;">SSL暗号化</div>
+                </div>
+                <div style="text-align: center;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width: 24px; height: 24px; color: var(--text-muted); margin-bottom: 4px;"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+                  <div style="font-size: 9px; color: var(--text-muted); letter-spacing: 0.1em;">PCI DSS準拠</div>
+                </div>
+                <div style="text-align: center;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width: 24px; height: 24px; color: var(--text-muted); margin-bottom: 4px;"><path d="M3 9l9-6 9 6v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/></svg>
+                  <div style="font-size: 9px; color: var(--text-muted); letter-spacing: 0.1em;">7日間返金保証</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    window.KUAD.mountLayout("payment", { role: "student", userInitial: "山" });
+
+    function switchPlan(type) {
+      document.getElementById("tabOnetime").classList.toggle("is-active", type === "onetime");
+      document.getElementById("tabSubscription").classList.toggle("is-active", type === "subscription");
+      document.getElementById("planOnetime").style.display = type === "onetime" ? "flex" : "none";
+      document.getElementById("planSubscription").style.display = type === "subscription" ? "flex" : "none";
+      // Reset to first option of selected type
+      const list = type === "onetime" ? document.getElementById("planOnetime") : document.getElementById("planSubscription");
+      list.querySelectorAll(".plan-option").forEach((p, i) => p.classList.toggle("is-selected", i === 0));
+      const firstPrice = type === "onetime" ? 38000 : 4800;
+      updateSummary(firstPrice);
+    }
+
+    function selectPlan(el, key, price) {
+      el.parentElement.querySelectorAll(".plan-option").forEach(p => p.classList.remove("is-selected"));
+      el.classList.add("is-selected");
+      updateSummary(price);
+    }
+
+    function updateSummary(price) {
+      const tax = Math.round(price * 0.1);
+      const discount = 2000;
+      const total = price + tax - discount;
+      const fmt = (n) => "¥" + n.toLocaleString("ja-JP");
+      document.getElementById("summarySubtotal").textContent = fmt(price);
+      document.getElementById("summaryTax").textContent = fmt(tax);
+      document.getElementById("summaryTotal").textContent = fmt(total);
+    }
+
+    function formatCardNumber(el) {
+      let v = el.value.replace(/\D/g, "").substring(0, 16);
+      el.value = v.replace(/(.{4})/g, "$1 ").trim();
+    }
+
+    function formatExpiry(el) {
+      let v = el.value.replace(/\D/g, "").substring(0, 4);
+      if (v.length >= 3) v = v.substring(0, 2) + " / " + v.substring(2);
+      el.value = v;
+    }
+
+    function completePay() {
+      const btn = event.target.closest("button");
+      btn.disabled = true;
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;animation: spin 1s linear infinite;"><circle cx="12" cy="12" r="9" stroke-dasharray="40" stroke-dashoffset="20"/></svg> 処理中...';
+      window.KUAD.showToast("お支払いを処理しています...");
+      setTimeout(() => {
+        window.KUAD.showToast("お支払いが完了しました。修了証ページへ移動します");
+        setTimeout(() => {
+          window.location.href = "dashboard.html";
+        }, 1500);
+      }, 2000);
+    }
+  </script>
+  <style>
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</body>
+</html>

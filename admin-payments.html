@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>決済管理｜京都藝術通信教育部</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .admin-toolbar {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-3) var(--space-4);
+      display: flex;
+      gap: var(--space-3);
+      align-items: center;
+      margin-bottom: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .admin-toolbar__search {
+      flex: 1;
+      max-width: 320px;
+      position: relative;
+    }
+    .admin-toolbar__search input {
+      width: 100%;
+      padding: 8px 12px 8px 36px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      background: var(--bg-secondary);
+    }
+    .admin-toolbar__search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+    .admin-toolbar__search-icon svg { width: 14px; height: 14px; }
+
+    .filter-chip {
+      padding: 6px 12px;
+      font-size: 12px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .filter-chip:hover { background: var(--bg-secondary); }
+    .filter-chip.is-active {
+      background: var(--color-konjo);
+      color: white;
+      border-color: var(--color-konjo);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-primary);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+    .data-table th, .data-table td {
+      padding: var(--space-3) var(--space-4);
+      text-align: left;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+    .data-table th {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      background: var(--bg-secondary);
+    }
+    .data-table tbody tr:last-child td { border-bottom: none; }
+    .data-table tbody tr:hover { background: var(--bg-secondary); }
+
+    .table-action {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: all var(--transition-fast);
+    }
+    .table-action:hover { background: var(--color-konjo); color: white; }
+    .table-action svg { width: 14px; height: 14px; }
+
+    .revenue-card {
+      background: var(--color-konjo);
+      color: white;
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      position: relative;
+      overflow: hidden;
+    }
+    .revenue-card--gold { background: linear-gradient(135deg, #b8924a, #c9a85b); }
+    .revenue-card--crimson { background: linear-gradient(135deg, #a04341, #b94a48); }
+    .revenue-card--matcha { background: linear-gradient(135deg, #5a6c4c, #6b7c5a); }
+
+    .revenue-card__label {
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      opacity: 0.8;
+      text-transform: uppercase;
+      margin-bottom: var(--space-2);
+    }
+    .revenue-card__value {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .revenue-card__period { font-size: 11px; opacity: 0.7; margin-top: 4px; }
+    .revenue-card__change {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      padding: 4px 10px;
+      background: rgba(255,255,255,0.18);
+      border-radius: var(--radius-pill);
+      margin-top: var(--space-3);
+    }
+
+    .pay-method-icon {
+      width: 32px;
+      height: 22px;
+      background: var(--bg-secondary);
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      border: 1px solid var(--border-subtle);
+    }
+    .pay-method-icon--visa { color: #1A1F71; }
+    .pay-method-icon--mc { color: #EB001B; }
+    .pay-method-icon--amex { color: #006FCF; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div data-mount="sidebar"></div>
+
+    <main class="app-main">
+      <div data-mount="topbar"></div>
+
+      <div class="page-content animate-fade-in">
+
+        <div class="page-header">
+          <div>
+            <div class="page-header__subtitle">Payment Management</div>
+            <h1 class="page-header__title">決済管理</h1>
+            <p class="page-header__description">
+              Square 経由のクレジットカード決済を一元管理。返金・サブスクリプション管理が可能です。
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="btn btn--outline btn--sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;"><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+              レポート出力
+            </button>
+            <button class="btn btn--primary btn--sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;"><path d="M16 11.5V6a2 2 0 00-2-2H4a2 2 0 00-2 2v8a2 2 0 002 2h8M22 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              Square連携設定
+            </button>
+          </div>
+        </div>
+
+        <!-- Revenue Cards -->
+        <div class="grid grid-4 gap-4 mb-5 stagger">
+          <div class="revenue-card">
+            <div class="revenue-card__label">本日の売上</div>
+            <div class="revenue-card__value">¥187,800</div>
+            <div class="revenue-card__period">5月 13日</div>
+            <div class="revenue-card__change">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;"><path d="M7 14l5-5 5 5"/></svg>
+              +12.3%
+            </div>
+          </div>
+          <div class="revenue-card revenue-card--crimson">
+            <div class="revenue-card__label">今月の売上</div>
+            <div class="revenue-card__value">¥4,825,200</div>
+            <div class="revenue-card__period">5月 1日 〜 13日</div>
+            <div class="revenue-card__change">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;"><path d="M7 14l5-5 5 5"/></svg>
+              +24.3%
+            </div>
+          </div>
+          <div class="revenue-card revenue-card--matcha">
+            <div class="revenue-card__label">月額会員</div>
+            <div class="revenue-card__value">¥633,600</div>
+            <div class="revenue-card__period">MRR / 132名</div>
+            <div class="revenue-card__change">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;"><path d="M7 14l5-5 5 5"/></svg>
+              +8 名
+            </div>
+          </div>
+          <div class="revenue-card revenue-card--gold">
+            <div class="revenue-card__label">処理待ち</div>
+            <div class="revenue-card__value">¥124,400</div>
+            <div class="revenue-card__period">28件</div>
+            <div class="revenue-card__change">確認が必要</div>
+          </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="admin-toolbar">
+          <div class="admin-toolbar__search">
+            <span class="admin-toolbar__search-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+            </span>
+            <input type="text" placeholder="決済ID・氏名で検索..." />
+          </div>
+          <div class="flex items-center gap-2" style="flex-wrap: wrap;">
+            <span class="filter-chip is-active">すべて</span>
+            <span class="filter-chip">成功</span>
+            <span class="filter-chip">処理中</span>
+            <span class="filter-chip">失敗</span>
+            <span class="filter-chip">返金</span>
+          </div>
+          <div style="flex: 1;"></div>
+          <input type="date" style="border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 6px 10px; font-size: 12px; background: white;" value="2026-05-01" />
+          <span style="color: var(--text-muted); font-size: 12px;">〜</span>
+          <input type="date" style="border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 6px 10px; font-size: 12px; background: white;" value="2026-05-13" />
+        </div>
+
+        <!-- Transactions Table -->
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>決済ID</th>
+              <th>日時</th>
+              <th>受講者</th>
+              <th>講座 / プラン</th>
+              <th>支払い方法</th>
+              <th style="text-align: right;">金額</th>
+              <th>状態</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-family: var(--font-mono); font-size: 11px; color: var(--color-ai);">SQR-20250513-8527</td>
+              <td>2026/05/13 14:32</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="avatar avatar--sm" style="background: var(--color-shu);">山</div>
+                  <span>山田 真理子</span>
+                </div>
+              </td>
+              <td>侘び寂びの哲学</td>
+              <td>
+                <span class="pay-method-icon pay-method-icon--visa">VISA</span>
+                <span style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted);">**** 4242</span>
+              </td>
+              <td style="text-align: right; font-family: var(--font-mono); font-weight: 600;">¥39,800</td>
+              <td><span class="badge badge--success"><span class="badge__dot"></span>成功</span></td>
+              <td>
+                <button class="table-action"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+              </td>
+            </tr>
+            <tr>
+              <td style="font-family: var(--font-mono); font-size: 11px; color: var(--color-ai);">SQR-20250513-8528</td>
+              <td>2026/05/13 12:18</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="avatar avatar--sm" style="background: var(--color-matcha);">佐</div>
+                  <span>佐藤 健一</span>
+                </div>
+              </td>
+              <td>年額プラン</td>
+              <td>
+                <span class="pay-method-icon pay-method-icon--mc">MC</span>
+                <span style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted);">**** 8821</span>
+              </td>
+              <td style="text-align: right; font-family: var(--font-mono); font-weight: 600;">¥48,000</td>
+              <td><span class="badge badge--success"><span class="badge__dot"></span>成功</span></td>
+              <td>
+                <button class="table-action"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+              </td>
+            </tr>
+            <tr>
+              <td style="font-family: var(--font-mono); font-size: 11px; color: var(--color-ai);">SQR-20250513-8529</td>
+              <td>2026/05/13 11:04</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="avatar avatar--sm" style="background: var(--color-kogane);">渡</div>
+                  <span>渡辺 京子</span>
+                </div>
+              </td>
+              <td>茶の湯の世界</td>
+              <td>
+                <span class="pay-method-icon pay-method-icon--amex">AMEX</span>
+                <span style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted);">**** 1001</span>
+              </td>
+              <td style="text-align: right; font-family: var(--font-mono); font-weight: 600;">¥57,200</td>
+              <td><span class="badge badge--gold"><span class="badge__dot"></span>処理中</span></td>
+              <td>
+                <button class="table-action"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+              </td>
+            </tr>
+            <tr>
+              <td style="font-family: var(--font-mono); font-size: 11px; color: var(--color-ai);">SQR-20250513-8530</td>
+              <td>2026/05/13 09:47</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="avatar avatar--sm" style="background: var(--color-konjo);">鈴</div>
+                  <span>鈴木 花</span>
+                </div>
+              </td>
+              <td>月額会員 (更新)</td>
+              <td>
+                <span class="pay-method-icon pay-method-icon--visa">VISA</span>
+                <span style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted);">**** 7155</span>
+              </td>
+              <td style="text-align: right; font-family: var(--font-mono); font-weight: 600;">¥4,800</td>
+              <td><span class="badge badge--success"><span class="badge__dot"></span>成功</span></td>
+              <td>
+                <button class="table-action"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+              </td>
+            </tr>
+            <tr>
+              <td style="font-family: var(--font-mono); font-size: 11px; color: var(--color-ai);">SQR-20250512-8485</td>
+              <td>2026/05/12 18:33</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="avatar avatar--sm" style="background: var(--color-ai);">高</div>
+                  <span>高橋 雅之</span>
+                </div>
+              </td>
+              <td>俳句のこころ</td>
+              <td>
+                <span class="pay-method-icon pay-method-icon--mc">MC</span>
+                <span style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted);">**** 0392</span>
+              </td>
+              <td style="text-align: right; font-family: var(--font-mono); font-weight: 600;">¥28,600</td>
+              <td><span class="badge" style="background: rgba(185,74,72,0.12); color: var(--color-shu);"><span class="badge__dot"></span>失敗</span></td>
+              <td>
+                <button class="table-action"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+              </td>
+            </tr>
+            <tr>
+              <td style="font-family: var(--font-mono); font-size: 11px; color: var(--color-ai);">SQR-20250512-8484</td>
+              <td>2026/05/12 15:21</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="avatar avatar--sm" style="background: var(--color-matcha);">井</div>
+                  <span>井上 ゆきの</span>
+                </div>
+              </td>
+              <td>書道入門</td>
+              <td>
+                <span class="pay-method-icon pay-method-icon--visa">VISA</span>
+                <span style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted);">**** 9847</span>
+              </td>
+              <td style="text-align: right; font-family: var(--font-mono); font-weight: 600;">¥29,800</td>
+              <td><span class="badge badge--success"><span class="badge__dot"></span>成功</span></td>
+              <td>
+                <button class="table-action"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+              </td>
+            </tr>
+            <tr>
+              <td style="font-family: var(--font-mono); font-size: 11px; color: var(--color-ai);">SQR-20250511-8431</td>
+              <td>2026/05/11 10:58</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="avatar avatar--sm" style="background: var(--color-shu);">林</div>
+                  <span>林 一郎</span>
+                </div>
+              </td>
+              <td>3科目バンドル</td>
+              <td>
+                <span class="pay-method-icon pay-method-icon--amex">AMEX</span>
+                <span style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted);">**** 5544</span>
+              </td>
+              <td style="text-align: right; font-family: var(--font-mono); font-weight: 600;">¥107,800</td>
+              <td><span class="badge" style="background: rgba(159,163,166,0.15); color: var(--text-muted);"><span class="badge__dot"></span>返金済</span></td>
+              <td>
+                <button class="table-action"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="flex items-center justify-between mt-4">
+          <div class="text-sm text-muted">全 1,847 件中 1 〜 7 件を表示</div>
+          <div class="flex items-center gap-1">
+            <button class="btn btn--ghost btn--sm" disabled style="opacity: 0.4;">前へ</button>
+            <span class="filter-chip is-active">1</span>
+            <span class="filter-chip">2</span>
+            <span class="filter-chip">3</span>
+            <span class="filter-chip">...</span>
+            <span class="filter-chip">264</span>
+            <button class="btn btn--ghost btn--sm">次へ</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    window.KUAD.mountLayout("adminPayments", { role: "admin", userInitial: "藤" });
+  </script>
+</body>
+</html>

@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>侘び寂びの哲学｜京都藝術通信教育部</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: var(--space-4);
+      letter-spacing: 0.05em;
+    }
+
+    .breadcrumb a:hover { color: var(--color-ai); }
+    .breadcrumb__sep { color: var(--text-light); }
+
+    /* Two-column layout */
+    .course-layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: var(--space-5);
+    }
+
+    @media (max-width: 1180px) {
+      .course-layout { grid-template-columns: 1fr; }
+    }
+
+    /* Video Section */
+    .video-section {
+      background: var(--bg-primary);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: var(--space-5);
+    }
+
+    .video-info-bar {
+      padding: var(--space-4) var(--space-5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .video-info-bar__left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .video-info-bar__num {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      color: var(--color-shu);
+      font-weight: 600;
+    }
+
+    .video-info-bar__title-wrap { display: flex; flex-direction: column; }
+    .video-info-bar__title { font-family: var(--font-serif); font-size: 18px; font-weight: 600; letter-spacing: 0.04em; }
+    .video-info-bar__sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .completion-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      background: rgba(107, 124, 90, 0.12);
+      color: var(--color-matcha);
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .completion-indicator__bar {
+      width: 60px;
+      height: 4px;
+      background: rgba(107, 124, 90, 0.2);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .completion-indicator__bar-fill {
+      height: 100%;
+      background: var(--color-matcha);
+      border-radius: var(--radius-pill);
+      transition: width 0.4s var(--ease-out);
+    }
+
+    /* Tabs */
+    .course-tabs {
+      background: var(--bg-primary);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .course-tabs__header {
+      display: flex;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0 var(--space-5);
+      gap: var(--space-1);
+      overflow-x: auto;
+    }
+
+    .course-tab {
+      padding: var(--space-4) var(--space-3);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--transition-fast);
+      letter-spacing: 0.05em;
+    }
+    .course-tab:hover { color: var(--text-primary); }
+    .course-tab.is-active {
+      color: var(--color-ai);
+      border-bottom-color: var(--color-shu);
+      font-weight: 600;
+    }
+
+    .course-tab__panel { display: none; padding: var(--space-5) var(--space-6); }
+    .course-tab__panel.is-active { display: block; animation: fade-in 0.3s var(--ease-out); }
+
+    /* Overview content */
+    .overview-content {
+      font-size: 14px;
+      line-height: 2;
+      color: var(--text-secondary);
+    }
+
+    .overview-content h3 {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 600;
+      margin: var(--space-5) 0 var(--space-3);
+      letter-spacing: 0.05em;
+      padding-left: var(--space-3);
+      border-left: 3px solid var(--color-shu);
+    }
+
+    .overview-content h3:first-child { margin-top: 0; }
+
+    .overview-content p { margin-bottom: var(--space-3); }
+
+    .overview-content ul {
+      list-style: none;
+      padding: 0;
+      margin-bottom: var(--space-4);
+    }
+
+    .overview-content li {
+      padding: var(--space-2) 0 var(--space-2) var(--space-4);
+      position: relative;
+    }
+
+    .overview-content li::before {
+      content: "○";
+      position: absolute;
+      left: 0;
+      color: var(--color-shu);
+      font-size: 8px;
+      top: 14px;
+    }
+
+    /* Instructor card */
+    .instructor-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      display: flex;
+      gap: var(--space-4);
+      margin: var(--space-5) 0;
+    }
+
+    .instructor-card__avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: var(--color-konjo);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 600;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .instructor-card__content { flex: 1; }
+    .instructor-card__role { font-size: 10px; letter-spacing: 0.3em; color: var(--color-shu); text-transform: uppercase; margin-bottom: 4px; font-weight: 600; }
+    .instructor-card__name { font-family: var(--font-serif); font-size: 20px; font-weight: 600; letter-spacing: 0.05em; margin-bottom: 4px; }
+    .instructor-card__title { font-size: 12px; color: var(--text-muted); margin-bottom: var(--space-3); }
+    .instructor-card__bio { font-size: 13px; color: var(--text-secondary); line-height: 1.9; }
+
+    /* Lessons (right side) */
+    .lessons-panel {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: sticky;
+      top: calc(var(--header-h) + var(--space-3));
+    }
+
+    .lessons-panel__header {
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-primary);
+    }
+
+    .lessons-panel__title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--space-2);
+    }
+
+    .lessons-panel__progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: var(--space-2);
+    }
+
+    .lessons-panel__progress-info-val {
+      color: var(--color-ai);
+      font-weight: 600;
+      font-family: var(--font-serif);
+    }
+
+    .lessons-panel__list {
+      max-height: 600px;
+      overflow-y: auto;
+    }
+
+    .lessons-panel__list::-webkit-scrollbar { width: 6px; }
+    .lessons-panel__list::-webkit-scrollbar-thumb { background: var(--border-medium); border-radius: 3px; }
+
+    /* Assignment Card */
+    .assignment {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      margin-bottom: var(--space-3);
+      transition: all var(--transition-fast);
+    }
+
+    .assignment:hover { box-shadow: var(--shadow-sm); }
+
+    .assignment__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-2);
+    }
+
+    .assignment__title {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .assignment__meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    /* Test cards */
+    .test-card {
+      background: linear-gradient(135deg, var(--color-konjo) 0%, var(--color-ai) 100%);
+      color: white;
+      padding: var(--space-5);
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .test-card__kanji {
+      position: absolute;
+      right: -20px;
+      bottom: -30px;
+      font-family: var(--font-serif);
+      font-size: 160px;
+      color: rgba(201,168,91,0.06);
+      font-weight: 700;
+      line-height: 0.8;
+    }
+
+    .test-card__icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(201, 168, 91, 0.2);
+      color: var(--color-yamabuki);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .test-card__icon svg { width: 26px; height: 26px; }
+
+    .test-card__content { flex: 1; position: relative; }
+    .test-card__title { font-family: var(--font-serif); font-size: 16px; margin-bottom: 4px; }
+    .test-card__sub { font-size: 12px; color: rgba(255,255,255,0.7); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div data-mount="sidebar"></div>
+
+    <main class="app-main">
+      <div data-mount="topbar"></div>
+
+      <div class="page-content animate-fade-in">
+
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+          <a href="dashboard.html">ダッシュボード</a>
+          <span class="breadcrumb__sep">›</span>
+          <a href="courses.html">講座一覧</a>
+          <span class="breadcrumb__sep">›</span>
+          <span>侘び寂びの哲学｜日本美学入門</span>
+        </div>
+
+        <!-- Course Hero -->
+        <div class="course-hero">
+          <div class="course-hero__bg" style="background-image: url('https://images.unsplash.com/photo-1542640244-7e672d6cef4e?auto=format&fit=crop&w=1800&q=80');"></div>
+          <div class="course-hero__overlay"></div>
+          <div class="course-hero__content">
+            <div class="course-hero__eyebrow">美学・芸術思想 / WBI-101</div>
+            <h1 class="course-hero__title">侘び寂びの哲学｜日本美学入門</h1>
+            <p class="course-hero__description">
+              千利休、芭蕉、世阿弥に至る日本美学の系譜を辿りながら、現代に生きる「侘び寂び」の精神を体系的に学びます。映像資料と専門書の精読を通じ、深遠なる日本文化の核心に触れる入門講座です。
+            </p>
+            <div class="course-hero__stats">
+              <div>
+                <div class="course-hero__stat-value">12 講</div>
+                <div class="course-hero__stat-label">全レッスン数</div>
+              </div>
+              <div>
+                <div class="course-hero__stat-value">8 時間</div>
+                <div class="course-hero__stat-label">総視聴時間</div>
+              </div>
+              <div>
+                <div class="course-hero__stat-value">248 名</div>
+                <div class="course-hero__stat-label">受講者数</div>
+              </div>
+              <div>
+                <div class="course-hero__stat-value">★ 4.9</div>
+                <div class="course-hero__stat-label">受講者満足度</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two column -->
+        <div class="course-layout">
+
+          <!-- LEFT: Video + tabs -->
+          <div>
+            <!-- Video Player -->
+            <div class="video-section">
+              <div class="video-player no-select" id="videoPlayer">
+                <video
+                  class="video-player__media"
+                  id="videoEl"
+                  poster="https://images.unsplash.com/photo-1542640244-7e672d6cef4e?auto=format&fit=crop&w=1800&q=80"
+                  preload="metadata"
+                  controlsList="nodownload noremoteplayback"
+                  disablepictureinpicture
+                  oncontextmenu="return false;">
+                  <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4" type="video/mp4" />
+                </video>
+
+                <!-- Title overlay -->
+                <div class="video-player__title-overlay">
+                  <div class="video-player__lesson-num">第 八 講 — Lesson 08</div>
+                  <div class="video-player__lesson-title">「無常」と「もののあはれ」</div>
+                </div>
+
+                <!-- Watermark for DRM-like protection -->
+                <div class="video-player__watermark">京藝 — Marie Yamada • 2026</div>
+
+                <!-- Protected badge -->
+                <div class="video-player__protected">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;"><rect x="4" y="11" width="16" height="11" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+                  暗号化配信
+                </div>
+
+                <!-- Big play button overlay -->
+                <div class="video-player__overlay" id="playerOverlay">
+                  <div class="video-player__big-play" id="bigPlayBtn">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                  </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="video-player__controls" id="videoControls">
+                  <div class="video-player__progress" id="progressBar">
+                    <div class="video-player__progress-buffered" id="bufferedBar"></div>
+                    <div class="video-player__progress-bar" id="progressFill"></div>
+                    <div class="video-player__progress-threshold" title="視聴完了基準 80%"></div>
+                  </div>
+                  <div class="video-player__controls-row">
+                    <button class="video-player__btn" id="playBtn" title="再生 / 一時停止">
+                      <svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><path d="M8 5v14l11-7z"/></svg>
+                    </button>
+                    <button class="video-player__btn" title="10秒戻る">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5V1L7 6l5 5V7a6 6 0 11-6 6"/></svg>
+                    </button>
+                    <button class="video-player__btn" title="10秒進む">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="transform: scaleX(-1);"><path d="M12 5V1L7 6l5 5V7a6 6 0 11-6 6"/></svg>
+                    </button>
+                    <button class="video-player__btn" title="音量">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 5L6 9H2v6h4l5 4V5zM15 9a4 4 0 010 6"/></svg>
+                    </button>
+                    <div class="video-player__time" id="videoTime">00:00 / 00:00</div>
+                    <div class="video-player__spacer"></div>
+                    <button class="video-player__btn" title="再生速度">
+                      <span style="font-size: 11px; font-weight: 600;">1.0×</span>
+                    </button>
+                    <button class="video-player__btn" title="字幕">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 11h2M7 15h6M11 11h6"/></svg>
+                    </button>
+                    <button class="video-player__btn" title="全画面">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h6M4 4v6M4 20h6M4 20v-6M20 4h-6M20 4v6M20 20h-6M20 20v-6"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Video info bar -->
+              <div class="video-info-bar">
+                <div class="video-info-bar__left">
+                  <div class="video-info-bar__num">08</div>
+                  <div class="video-info-bar__title-wrap">
+                    <div class="video-info-bar__title">「無常」と「もののあはれ」</div>
+                    <div class="video-info-bar__sub">中村 宗達 教授 • 約 56 分</div>
+                  </div>
+                </div>
+                <div class="completion-indicator" id="completionIndicator">
+                  <div class="completion-indicator__bar">
+                    <div class="completion-indicator__bar-fill" id="completionFill" style="width: 0%;"></div>
+                  </div>
+                  <span id="completionText">視聴 0%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="course-tabs">
+              <div class="course-tabs__header">
+                <button class="course-tab is-active" onclick="switchTab(this, 'overview')">講座概要</button>
+                <button class="course-tab" onclick="switchTab(this, 'syllabus')">講義一覧</button>
+                <button class="course-tab" onclick="switchTab(this, 'assignments')">課題・テスト</button>
+                <button class="course-tab" onclick="switchTab(this, 'discussion')">質疑応答</button>
+                <button class="course-tab" onclick="switchTab(this, 'resources')">参考資料</button>
+              </div>
+
+              <!-- Overview -->
+              <div class="course-tab__panel is-active" data-panel="overview">
+                <div class="overview-content">
+                  <h3>講座について</h3>
+                  <p>
+                    本講座では、日本固有の美意識である「侘び寂び」を、その思想的源流から現代における意義まで、体系的に学んでいきます。中村宗達教授による、京都藝術大学公式の本格的な美学入門講座です。
+                  </p>
+                  <p>
+                    千利休が大成した茶の湯、松尾芭蕉が高めた俳諧、世阿弥が紡いだ能楽。これら日本文化の根底に流れる「侘び」「寂び」「幽玄」「もののあはれ」といった概念を、原典の精読と豊富な映像資料によって解き明かします。
+                  </p>
+
+                  <h3>学びの到達点</h3>
+                  <ul>
+                    <li>侘び寂びの歴史的・思想的背景を体系的に説明できる</li>
+                    <li>茶道、俳諧、能楽など、各分野における美意識の差異と共通性を理解する</li>
+                    <li>日本美学の概念を、現代の生活・芸術活動に活かす視座を得る</li>
+                    <li>原典資料を自ら読み解く力を養う</li>
+                  </ul>
+
+                  <h3>受講対象</h3>
+                  <p>
+                    日本文化に関心をお持ちの方であれば、専門知識の有無を問わずどなたでも受講いただけます。茶道・書道・華道・俳句などを学ばれている方は、その背景にある思想を深める一助となります。
+                  </p>
+
+                  <div class="instructor-card">
+                    <div class="instructor-card__avatar">中</div>
+                    <div class="instructor-card__content">
+                      <div class="instructor-card__role">講師</div>
+                      <div class="instructor-card__name">中村 宗達 教授</div>
+                      <div class="instructor-card__title">京都藝術大学 美学研究科 教授 / 当通信教育部 学部長</div>
+                      <p class="instructor-card__bio">
+                        東京大学大学院文学研究科博士課程修了。専門は日本美学・東洋哲学。日本学術振興会賞、日本学士院賞をはじめ受賞多数。著書に『侘びの考察』『無の美学』など。NHK文化講座を四半世紀にわたり担当し、日本美学の普及に尽力。
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Syllabus -->
+              <div class="course-tab__panel" data-panel="syllabus">
+                <div class="overview-content">
+                  <h3>カリキュラム — 全 12 講</h3>
+                  <p>本講座は以下の12回で構成されています。順を追って学ぶことで、日本美学の体系的理解を獲得していただけます。</p>
+                </div>
+                <div class="lesson-list" id="syllabusList" style="border-top: 1px solid var(--border-subtle); margin-top: var(--space-4);"></div>
+              </div>
+
+              <!-- Assignments -->
+              <div class="course-tab__panel" data-panel="assignments">
+                <div class="overview-content"><h3>課題・テストの提出状況</h3></div>
+
+                <div class="assignment" style="margin-top: var(--space-4);">
+                  <div class="assignment__header">
+                    <div class="assignment__title">課題 1｜「侘び」の考察 — 400字</div>
+                    <span class="badge badge--success"><span class="badge__dot"></span>添削完了</span>
+                  </div>
+                  <div class="assignment__meta">
+                    <span>提出日: 2026年 4月 28日</span>
+                    <span>•</span>
+                    <span>添削者: 中村 宗達 教授</span>
+                    <span>•</span>
+                    <span style="color: var(--color-matcha); font-weight: 600;">評価: A</span>
+                  </div>
+                </div>
+
+                <div class="assignment">
+                  <div class="assignment__header">
+                    <div class="assignment__title">中間テスト｜美学基礎理論</div>
+                    <span class="badge badge--success"><span class="badge__dot"></span>合格</span>
+                  </div>
+                  <div class="assignment__meta">
+                    <span>受験日: 2026年 5月 10日</span>
+                    <span>•</span>
+                    <span style="color: var(--color-matcha); font-weight: 600;">得点: 92 / 100</span>
+                  </div>
+                </div>
+
+                <div class="assignment">
+                  <div class="assignment__header">
+                    <div class="assignment__title">課題 2｜茶の湯と侘び — 800字</div>
+                    <span class="badge badge--crimson"><span class="badge__dot"></span>添削中</span>
+                  </div>
+                  <div class="assignment__meta">
+                    <span>提出日: 2026年 5月 12日</span>
+                    <span>•</span>
+                    <span>添削予定: 5月 19日まで</span>
+                  </div>
+                </div>
+
+                <div class="assignment">
+                  <div class="assignment__header">
+                    <div class="assignment__title">課題 3｜俳諧と無常観 — 1,200字</div>
+                    <span class="badge"><span class="badge__dot"></span>未提出</span>
+                  </div>
+                  <div class="assignment__meta">
+                    <span>第 9 講受講後に提出</span>
+                    <span>•</span>
+                    <span>締切: 2026年 6月 5日</span>
+                  </div>
+                </div>
+
+                <div class="test-card mt-5">
+                  <div class="test-card__kanji">試</div>
+                  <div class="test-card__icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9l-6-6z"/><path d="M14 3v6h6"/></svg>
+                  </div>
+                  <div class="test-card__content">
+                    <div class="test-card__title">最終修了試験</div>
+                    <div class="test-card__sub">全課程の80%を視聴完了後に受験可能となります</div>
+                  </div>
+                  <button class="btn btn--gold btn--sm" disabled style="opacity: 0.6;">未受験</button>
+                </div>
+              </div>
+
+              <!-- Discussion -->
+              <div class="course-tab__panel" data-panel="discussion">
+                <div class="overview-content">
+                  <h3>講師への質疑応答</h3>
+                  <p>講義内容に関するご質問は、こちらから講師へ直接お送りいただけます。1対1のメッセージでより詳しいご相談も可能です。</p>
+                </div>
+                <div style="display: flex; gap: var(--space-2); margin-top: var(--space-4);">
+                  <a href="messages.html" class="btn btn--primary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2v10z"/></svg>
+                    講師に質問する
+                  </a>
+                  <a href="meetings.html" class="btn btn--outline">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3v-4z"/></svg>
+                    オンライン面談を予約
+                  </a>
+                </div>
+
+                <div class="divider-ornate">よくある質問</div>
+
+                <div class="assignment">
+                  <div class="assignment__header">
+                    <div class="assignment__title">Q. 視聴期間に制限はありますか？</div>
+                  </div>
+                  <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.9; margin-top: var(--space-2);">
+                    A. ご購入から1年間、何度でもご視聴いただけます。月額会員の方は、ご契約期間中ずっと視聴可能です。
+                  </p>
+                </div>
+
+                <div class="assignment">
+                  <div class="assignment__header">
+                    <div class="assignment__title">Q. オフライン視聴は可能ですか？</div>
+                  </div>
+                  <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.9; margin-top: var(--space-2);">
+                    A. 著作権保護のため、動画のダウンロードおよびオフライン視聴はご対応いたしておりません。Vimeo APIを通じた暗号化ストリーミングによる配信となります。
+                  </p>
+                </div>
+              </div>
+
+              <!-- Resources -->
+              <div class="course-tab__panel" data-panel="resources">
+                <div class="overview-content"><h3>参考資料・教材</h3></div>
+
+                <div class="assignment" style="margin-top: var(--space-4);">
+                  <div class="assignment__header">
+                    <div style="display: flex; align-items: center; gap: var(--space-3);">
+                      <div style="width: 40px; height: 40px; background: rgba(185,74,72,0.12); color: var(--color-shu); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:18px;height:18px;"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9l-6-6zM14 3v6h6"/></svg>
+                      </div>
+                      <div>
+                        <div class="assignment__title">第八講 — 講義レジュメ.pdf</div>
+                        <div class="assignment__meta" style="margin-top: 2px;">A4 / 12ページ / 2.4MB</div>
+                      </div>
+                    </div>
+                    <button class="btn btn--ghost btn--sm">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;"><path d="M12 3v12m-5-5l5 5 5-5M4 21h16"/></svg>
+                      ダウンロード
+                    </button>
+                  </div>
+                </div>
+
+                <div class="assignment">
+                  <div class="assignment__header">
+                    <div style="display: flex; align-items: center; gap: var(--space-3);">
+                      <div style="width: 40px; height: 40px; background: rgba(26,58,92,0.08); color: var(--color-ai); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:18px;height:18px;"><path d="M4 4v16a2 2 0 002 2h14V4H6a2 2 0 00-2 2zM8 8h8M8 12h8M8 16h5"/></svg>
+                      </div>
+                      <div>
+                        <div class="assignment__title">推薦図書 — 鈴木大拙『禅と日本文化』</div>
+                        <div class="assignment__meta" style="margin-top: 2px;">岩波新書 / 第三章を必読</div>
+                      </div>
+                    </div>
+                    <button class="btn btn--ghost btn--sm">詳細</button>
+                  </div>
+                </div>
+
+                <div class="assignment">
+                  <div class="assignment__header">
+                    <div style="display: flex; align-items: center; gap: var(--space-3);">
+                      <div style="width: 40px; height: 40px; background: rgba(201,168,91,0.15); color: var(--color-kogane); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:18px;height:18px;"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3v-4z"/></svg>
+                      </div>
+                      <div>
+                        <div class="assignment__title">補足映像 — 京都・大徳寺 龍光院</div>
+                        <div class="assignment__meta" style="margin-top: 2px;">映像 / 約12分 / 4K</div>
+                      </div>
+                    </div>
+                    <button class="btn btn--ghost btn--sm">視聴</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Lesson list -->
+          <div>
+            <div class="lessons-panel">
+              <div class="lessons-panel__header">
+                <div class="lessons-panel__title">講義一覧</div>
+                <div class="lessons-panel__progress-info">
+                  <span>進捗状況</span>
+                  <span class="lessons-panel__progress-info-val"><span id="lessonsCompleted">7</span> / 12 回</span>
+                </div>
+                <div class="progress progress--thin"><div class="progress__bar" id="overallProgress" style="width: 65%;"></div></div>
+              </div>
+              <div class="lessons-panel__list" id="lessonsList"></div>
+              <div style="padding: var(--space-4) var(--space-5); border-top: 1px solid var(--border-subtle); background: var(--bg-secondary);">
+                <div class="flex items-center justify-between" style="margin-bottom: var(--space-2);">
+                  <span class="text-xs text-muted" style="letter-spacing: 0.15em;">修了基準</span>
+                </div>
+                <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.8;">
+                  全動画の <strong style="color: var(--color-ai);">80%以上の視聴</strong>、課題の提出、中間テスト合格をもって修了とみなされます。
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    window.KUAD.mountLayout("myCourses", { role: "student", userInitial: "山" });
+
+    // Lessons data
+    const lessons = [
+      { num: "01", title: "序論｜日本美学への招待", duration: "32:14", status: "completed" },
+      { num: "02", title: "「侘び」の語源と歴史", duration: "38:42", status: "completed" },
+      { num: "03", title: "村田珠光と東山文化", duration: "41:08", status: "completed" },
+      { num: "04", title: "千利休と茶の湯の革新", duration: "45:30", status: "completed" },
+      { num: "05", title: "禅の思想と侘び", duration: "39:24", status: "completed" },
+      { num: "06", title: "「寂び」の美意識", duration: "36:18", status: "completed" },
+      { num: "07", title: "幽玄と「無の境地」", duration: "43:12", status: "completed" },
+      { num: "08", title: "「無常」と「もののあはれ」", duration: "56:24", status: "active" },
+      { num: "09", title: "松尾芭蕉と俳諧の精神", duration: "47:32", status: "locked" },
+      { num: "10", title: "世阿弥『風姿花伝』を読む", duration: "52:18", status: "locked" },
+      { num: "11", title: "近代における日本美学の継承", duration: "44:05", status: "locked" },
+      { num: "12", title: "結論｜現代に生きる侘び寂び", duration: "48:30", status: "locked" }
+    ];
+
+    const icons = window.KUAD.icons;
+
+    function renderLessonList(container) {
+      container.innerHTML = lessons.map(l => `
+        <div class="lesson-item ${l.status === 'active' ? 'is-active' : ''} ${l.status === 'completed' ? 'is-completed' : ''}">
+          <div class="lesson-item__num">${l.num}</div>
+          <div class="lesson-item__status">
+            ${l.status === 'completed' ? icons.check : l.status === 'active' ? icons.play : icons.lock}
+          </div>
+          <div class="lesson-item__content">
+            <div class="lesson-item__title">${l.title}</div>
+            <div class="lesson-item__meta">
+              <span>${l.status === 'completed' ? '視聴完了' : l.status === 'active' ? '視聴中' : '未開講'}</span>
+            </div>
+          </div>
+          <div class="lesson-item__duration">${l.duration}</div>
+        </div>
+      `).join("");
+    }
+
+    renderLessonList(document.getElementById("lessonsList"));
+    renderLessonList(document.getElementById("syllabusList"));
+
+    // ───────── Tabs ─────────
+    function switchTab(btn, name) {
+      document.querySelectorAll(".course-tab").forEach(t => t.classList.remove("is-active"));
+      document.querySelectorAll(".course-tab__panel").forEach(p => p.classList.remove("is-active"));
+      btn.classList.add("is-active");
+      document.querySelector(`[data-panel="${name}"]`).classList.add("is-active");
+    }
+
+    // ───────── Video Player ─────────
+    const video = document.getElementById("videoEl");
+    const playerEl = document.getElementById("videoPlayer");
+    const playBtn = document.getElementById("playBtn");
+    const playIcon = document.getElementById("playIcon");
+    const bigPlayBtn = document.getElementById("bigPlayBtn");
+    const overlay = document.getElementById("playerOverlay");
+    const progressBar = document.getElementById("progressBar");
+    const progressFill = document.getElementById("progressFill");
+    const bufferedBar = document.getElementById("bufferedBar");
+    const videoTime = document.getElementById("videoTime");
+    const completionFill = document.getElementById("completionFill");
+    const completionText = document.getElementById("completionText");
+    const completionIndicator = document.getElementById("completionIndicator");
+
+    let maxWatchedRatio = 0;
+    let hasCompletionTriggered = false;
+
+    function togglePlay() {
+      if (video.paused) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    }
+
+    playBtn.addEventListener("click", togglePlay);
+    bigPlayBtn.addEventListener("click", togglePlay);
+
+    video.addEventListener("play", () => {
+      playerEl.classList.add("is-playing");
+      playerEl.classList.remove("is-paused");
+      overlay.style.opacity = "0";
+      playIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+    });
+
+    video.addEventListener("pause", () => {
+      playerEl.classList.remove("is-playing");
+      playerEl.classList.add("is-paused");
+      overlay.style.opacity = "1";
+      playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+    });
+
+    video.addEventListener("timeupdate", () => {
+      if (!video.duration) return;
+      const pct = (video.currentTime / video.duration) * 100;
+      progressFill.style.width = pct + "%";
+      videoTime.textContent = `${window.KUAD.formatTime(video.currentTime)} / ${window.KUAD.formatTime(video.duration)}`;
+
+      // Track max watched
+      const ratio = video.currentTime / video.duration;
+      if (ratio > maxWatchedRatio) maxWatchedRatio = ratio;
+      updateCompletionDisplay();
+    });
+
+    video.addEventListener("loadedmetadata", () => {
+      videoTime.textContent = `00:00 / ${window.KUAD.formatTime(video.duration)}`;
+    });
+
+    video.addEventListener("progress", () => {
+      if (video.buffered.length && video.duration) {
+        const bufferedEnd = video.buffered.end(video.buffered.length - 1);
+        bufferedBar.style.width = (bufferedEnd / video.duration) * 100 + "%";
+      }
+    });
+
+    progressBar.addEventListener("click", (e) => {
+      const rect = progressBar.getBoundingClientRect();
+      const ratio = (e.clientX - rect.left) / rect.width;
+      if (video.duration) {
+        video.currentTime = ratio * video.duration;
+      }
+    });
+
+    function updateCompletionDisplay() {
+      const pct = Math.round(maxWatchedRatio * 100);
+      completionFill.style.width = pct + "%";
+      completionText.textContent = `視聴 ${pct}%`;
+
+      if (pct >= 80) {
+        completionIndicator.style.background = "rgba(107, 124, 90, 0.2)";
+        completionText.textContent = "視聴完了 ✓";
+        if (!hasCompletionTriggered) {
+          hasCompletionTriggered = true;
+          window.KUAD.showToast("第八講の視聴が完了しました（80%達成）", "success");
+        }
+      } else if (pct >= 50) {
+        completionIndicator.style.background = "rgba(201, 168, 91, 0.15)";
+        completionIndicator.style.color = "var(--color-kogane)";
+        completionFill.style.background = "var(--color-yamabuki)";
+      }
+    }
+
+    // Disable right click on video
+    video.addEventListener("contextmenu", (e) => { e.preventDefault(); return false; });
+
+    // Disable keyboard shortcuts that could allow saving
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName !== "INPUT" && e.target.tagName !== "TEXTAREA") {
+        if (e.key === " ") {
+          e.preventDefault();
+          togglePlay();
+        } else if (e.key === "ArrowRight") {
+          if (video.duration) video.currentTime = Math.min(video.currentTime + 10, video.duration);
+        } else if (e.key === "ArrowLeft") {
+          if (video.duration) video.currentTime = Math.max(video.currentTime - 10, 0);
+        }
+      }
+    });
+
+    // Simulate the video starts at 65% played already
+    video.addEventListener("loadedmetadata", () => {
+      if (video.duration) {
+        maxWatchedRatio = 0.65;
+        video.currentTime = video.duration * 0.65;
+        updateCompletionDisplay();
+      }
+    }, { once: true });
+  </script>
+</body>
+</html>

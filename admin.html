@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>管理ダッシュボード｜京都藝術通信教育部</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Admin specific styles */
+    .admin-kpi {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .admin-kpi__label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: var(--space-2);
+      font-weight: 600;
+    }
+
+    .admin-kpi__value {
+      font-family: var(--font-serif);
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--text-primary);
+      margin-bottom: var(--space-2);
+    }
+    .admin-kpi__value-unit {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-left: 4px;
+    }
+
+    .admin-kpi__change {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+    }
+    .admin-kpi__change--up { background: rgba(107,124,90,0.12); color: var(--color-matcha); }
+    .admin-kpi__change--down { background: rgba(185,74,72,0.12); color: var(--color-shu); }
+
+    .admin-kpi__sparkline {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 110px;
+      height: 50px;
+      opacity: 0.6;
+    }
+
+    /* Chart card */
+    .chart-card {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+    }
+
+    /* Mock chart */
+    .mock-chart {
+      height: 220px;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding-top: var(--space-3);
+    }
+
+    .mock-chart__bar {
+      flex: 1;
+      background: linear-gradient(to top, var(--color-konjo), rgba(26,58,92,0.4));
+      border-radius: 4px 4px 0 0;
+      position: relative;
+      transition: all var(--transition-base);
+    }
+    .mock-chart__bar:hover { background: linear-gradient(to top, var(--color-shu), rgba(185,74,72,0.4)); }
+
+    .mock-chart__bar::after {
+      content: attr(data-label);
+      position: absolute;
+      bottom: -22px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .mock-chart__bar::before {
+      content: attr(data-value);
+      position: absolute;
+      top: -22px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 11px;
+      font-family: var(--font-serif);
+      font-weight: 600;
+      color: var(--text-primary);
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+    }
+    .mock-chart__bar:hover::before { opacity: 1; }
+
+    /* Donut chart */
+    .donut-chart {
+      width: 180px;
+      height: 180px;
+      position: relative;
+      margin: 0 auto;
+    }
+    .donut-chart svg { transform: rotate(-90deg); }
+    .donut-chart__center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .donut-chart__num {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .donut-chart__label {
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.2em;
+      margin-top: 4px;
+    }
+
+    /* Activity feed */
+    .activity-item {
+      display: flex;
+      gap: var(--space-3);
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .activity-item:last-child { border-bottom: none; }
+
+    .activity-item__avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--color-konjo);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-family: var(--font-serif);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .activity-item__content { flex: 1; }
+    .activity-item__title { font-size: 13px; color: var(--text-primary); line-height: 1.5; }
+    .activity-item__title strong { font-weight: 600; }
+    .activity-item__time { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Data table */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .data-table th, .data-table td {
+      padding: var(--space-3) var(--space-4);
+      text-align: left;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .data-table th {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      background: var(--bg-secondary);
+    }
+    .data-table tbody tr {
+      transition: background var(--transition-fast);
+    }
+    .data-table tbody tr:hover { background: var(--bg-secondary); }
+
+    .table-action {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: all var(--transition-fast);
+    }
+    .table-action:hover {
+      background: var(--color-konjo);
+      color: white;
+    }
+    .table-action--danger:hover {
+      background: var(--color-shu);
+    }
+    .table-action svg { width: 14px; height: 14px; }
+
+    /* Quick action cards */
+    .quick-action {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      cursor: pointer;
+      transition: all var(--transition-base);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    .quick-action:hover {
+      border-color: var(--color-yamabuki);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .quick-action__icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .quick-action__icon svg { width: 20px; height: 20px; }
+
+    .quick-action__title {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .quick-action__desc { font-size: 11px; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div data-mount="sidebar"></div>
+
+    <main class="app-main">
+      <div data-mount="topbar"></div>
+
+      <div class="page-content animate-fade-in">
+
+        <div class="page-header">
+          <div>
+            <div class="page-header__subtitle">Administration</div>
+            <h1 class="page-header__title">管理ダッシュボード</h1>
+            <p class="page-header__description">
+              藤原様、おかえりなさいませ。本日の運営状況をご確認いただけます。
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="btn btn--outline btn--sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;"><path d="M12 3v12m-5-5l5 5 5-5M4 21h16"/></svg>
+              CSV エクスポート
+            </button>
+            <button class="btn btn--primary btn--sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;"><path d="M12 5v14M5 12h14"/></svg>
+              新規講座作成
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Row -->
+        <div class="grid grid-4 gap-4 mb-5 stagger">
+          <div class="admin-kpi">
+            <div class="admin-kpi__label">総受講者数</div>
+            <div class="admin-kpi__value">347<span class="admin-kpi__value-unit">名</span></div>
+            <span class="admin-kpi__change admin-kpi__change--up">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;"><path d="M7 14l5-5 5 5"/></svg>
+              +18 (今月)
+            </span>
+            <svg class="admin-kpi__sparkline" viewBox="0 0 110 50" fill="none">
+              <path d="M 0 35 L 15 30 L 30 32 L 45 25 L 60 22 L 75 18 L 90 15 L 110 8" stroke="var(--color-matcha)" stroke-width="2" fill="none"/>
+              <path d="M 0 35 L 15 30 L 30 32 L 45 25 L 60 22 L 75 18 L 90 15 L 110 8 L 110 50 L 0 50 Z" fill="url(#g1)"/>
+              <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--color-matcha)" stop-opacity="0.2"/><stop offset="1" stop-color="var(--color-matcha)" stop-opacity="0"/></linearGradient></defs>
+            </svg>
+          </div>
+
+          <div class="admin-kpi">
+            <div class="admin-kpi__label">月間売上</div>
+            <div class="admin-kpi__value">¥ 4.82<span class="admin-kpi__value-unit">M</span></div>
+            <span class="admin-kpi__change admin-kpi__change--up">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;"><path d="M7 14l5-5 5 5"/></svg>
+              +24.3% (前月比)
+            </span>
+            <svg class="admin-kpi__sparkline" viewBox="0 0 110 50" fill="none">
+              <path d="M 0 40 L 15 38 L 30 30 L 45 32 L 60 20 L 75 22 L 90 12 L 110 5" stroke="var(--color-kogane)" stroke-width="2" fill="none"/>
+            </svg>
+          </div>
+
+          <div class="admin-kpi">
+            <div class="admin-kpi__label">公開中の講座</div>
+            <div class="admin-kpi__value">12<span class="admin-kpi__value-unit">講座</span></div>
+            <span class="admin-kpi__change admin-kpi__change--up">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;"><path d="M7 14l5-5 5 5"/></svg>
+              +2 (新規開講)
+            </span>
+            <svg class="admin-kpi__sparkline" viewBox="0 0 110 50" fill="none">
+              <path d="M 0 40 L 25 35 L 50 35 L 75 28 L 110 15" stroke="var(--color-konjo)" stroke-width="2" fill="none"/>
+            </svg>
+          </div>
+
+          <div class="admin-kpi">
+            <div class="admin-kpi__label">修了率</div>
+            <div class="admin-kpi__value">68<span class="admin-kpi__value-unit">%</span></div>
+            <span class="admin-kpi__change admin-kpi__change--down">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;"><path d="M17 10l-5 5-5-5"/></svg>
+              -2.1% (要対応)
+            </span>
+            <svg class="admin-kpi__sparkline" viewBox="0 0 110 50" fill="none">
+              <path d="M 0 15 L 15 12 L 30 18 L 45 22 L 60 20 L 75 25 L 90 28 L 110 30" stroke="var(--color-shu)" stroke-width="2" fill="none"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <h2 class="font-serif-display mb-3" style="font-size: 18px; letter-spacing: 0.05em;">クイックアクション</h2>
+        <div class="grid grid-4 gap-3 mb-5">
+          <a href="admin-courses.html" class="quick-action">
+            <div class="quick-action__icon" style="background: rgba(26,58,92,0.08); color: var(--color-konjo);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4v16a2 2 0 002 2h14V4H6a2 2 0 00-2 2zm0 0v14"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            </div>
+            <div>
+              <div class="quick-action__title">講座を追加</div>
+              <div class="quick-action__desc">新規コース作成</div>
+            </div>
+          </a>
+
+          <a href="admin-courses.html" class="quick-action">
+            <div class="quick-action__icon" style="background: rgba(185,74,72,0.1); color: var(--color-shu);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3v-4z"/></svg>
+            </div>
+            <div>
+              <div class="quick-action__title">動画を追加</div>
+              <div class="quick-action__desc">Vimeoから取り込み</div>
+            </div>
+          </a>
+
+          <a href="admin-students.html" class="quick-action">
+            <div class="quick-action__icon" style="background: rgba(107,124,90,0.12); color: var(--color-matcha);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="8" r="3"/><path d="M3 21c0-3 3-5 6-5s6 2 6 5"/></svg>
+            </div>
+            <div>
+              <div class="quick-action__title">受講者管理</div>
+              <div class="quick-action__desc">347名</div>
+            </div>
+          </a>
+
+          <a href="admin-payments.html" class="quick-action">
+            <div class="quick-action__icon" style="background: rgba(201,168,91,0.15); color: var(--color-kogane);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+            </div>
+            <div>
+              <div class="quick-action__title">決済管理</div>
+              <div class="quick-action__desc">28件待機中</div>
+            </div>
+          </a>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid gap-4 mb-5" style="grid-template-columns: 2fr 1fr;">
+          <div class="chart-card">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-serif-display" style="font-size: 16px;">月別売上推移</h3>
+                <div class="text-xs text-muted" style="letter-spacing: 0.1em; margin-top: 2px;">2026年</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="badge"><span class="badge__dot"></span>売上 (千円)</span>
+                <button class="icon-btn">
+                  <svg viewBox="0 0 24 24" fill="currentColor" style="width:14px;height:14px;"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="mock-chart">
+              <div class="mock-chart__bar" style="height: 45%;" data-label="1月" data-value="¥2.3M"></div>
+              <div class="mock-chart__bar" style="height: 52%;" data-label="2月" data-value="¥2.6M"></div>
+              <div class="mock-chart__bar" style="height: 48%;" data-label="3月" data-value="¥2.4M"></div>
+              <div class="mock-chart__bar" style="height: 63%;" data-label="4月" data-value="¥3.1M"></div>
+              <div class="mock-chart__bar" style="height: 78%;" data-label="5月" data-value="¥3.9M"></div>
+              <div class="mock-chart__bar" style="height: 85%; background: linear-gradient(to top, var(--color-shu), rgba(185,74,72,0.4));" data-label="6月" data-value="¥4.2M"></div>
+              <div class="mock-chart__bar" style="height: 92%;" data-label="7月" data-value="¥4.6M"></div>
+              <div class="mock-chart__bar" style="height: 88%;" data-label="8月" data-value="¥4.4M"></div>
+              <div class="mock-chart__bar" style="height: 75%;" data-label="9月" data-value="¥3.7M"></div>
+              <div class="mock-chart__bar" style="height: 82%;" data-label="10月" data-value="¥4.1M"></div>
+              <div class="mock-chart__bar" style="height: 90%;" data-label="11月" data-value="¥4.5M"></div>
+              <div class="mock-chart__bar" style="height: 95%; background: linear-gradient(to top, var(--color-kogane), rgba(201,168,91,0.5));" data-label="12月" data-value="¥4.8M"></div>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <h3 class="font-serif-display mb-4" style="font-size: 16px;">受講者構成</h3>
+            <div class="donut-chart">
+              <svg viewBox="0 0 100 100" width="180" height="180">
+                <circle cx="50" cy="50" r="40" stroke="var(--bg-secondary)" stroke-width="14" fill="none"/>
+                <!-- Buyout 45% -->
+                <circle cx="50" cy="50" r="40" stroke="var(--color-konjo)" stroke-width="14" fill="none"
+                  stroke-dasharray="113.1 251.3" stroke-linecap="butt"/>
+                <!-- Monthly 38% -->
+                <circle cx="50" cy="50" r="40" stroke="var(--color-shu)" stroke-width="14" fill="none"
+                  stroke-dasharray="95.5 251.3" stroke-dashoffset="-113.1"/>
+                <!-- Annual 17% -->
+                <circle cx="50" cy="50" r="40" stroke="var(--color-kogane)" stroke-width="14" fill="none"
+                  stroke-dasharray="42.7 251.3" stroke-dashoffset="-208.6"/>
+              </svg>
+              <div class="donut-chart__center">
+                <div class="donut-chart__num">347</div>
+                <div class="donut-chart__label">TOTAL</div>
+              </div>
+            </div>
+            <div style="margin-top: var(--space-4); display: flex; flex-direction: column; gap: 8px;">
+              <div class="flex items-center justify-between" style="font-size: 12px;">
+                <div class="flex items-center gap-2">
+                  <span style="width: 10px; height: 10px; background: var(--color-konjo); border-radius: 2px;"></span>
+                  <span>買い切り</span>
+                </div>
+                <strong>45% (156名)</strong>
+              </div>
+              <div class="flex items-center justify-between" style="font-size: 12px;">
+                <div class="flex items-center gap-2">
+                  <span style="width: 10px; height: 10px; background: var(--color-shu); border-radius: 2px;"></span>
+                  <span>月額会員</span>
+                </div>
+                <strong>38% (132名)</strong>
+              </div>
+              <div class="flex items-center justify-between" style="font-size: 12px;">
+                <div class="flex items-center gap-2">
+                  <span style="width: 10px; height: 10px; background: var(--color-kogane); border-radius: 2px;"></span>
+                  <span>年額プラン</span>
+                </div>
+                <strong>17% (59名)</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity + Top Courses -->
+        <div class="grid gap-4" style="grid-template-columns: 1fr 1fr;">
+          <div class="chart-card">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-serif-display" style="font-size: 16px;">最近のアクティビティ</h3>
+              <a href="#" class="text-sm" style="color: var(--color-ai);">すべて見る</a>
+            </div>
+            <div class="activity-item">
+              <div class="activity-item__avatar" style="background: var(--color-shu);">山</div>
+              <div class="activity-item__content">
+                <div class="activity-item__title"><strong>山田 真理子</strong> 様が <strong>「侘び寂びの哲学」</strong> の第8講を視聴完了</div>
+                <div class="activity-item__time">12分前</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-item__avatar" style="background: var(--color-matcha);">佐</div>
+              <div class="activity-item__content">
+                <div class="activity-item__title"><strong>佐藤 健一</strong> 様が <strong>年額プラン</strong> にお申し込み (¥48,000)</div>
+                <div class="activity-item__time">1時間前</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-item__avatar" style="background: var(--color-konjo);">中</div>
+              <div class="activity-item__content">
+                <div class="activity-item__title"><strong>中村 宗達 教授</strong> が新しい課題添削を提出</div>
+                <div class="activity-item__time">2時間前</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-item__avatar" style="background: var(--color-ai);">鈴</div>
+              <div class="activity-item__content">
+                <div class="activity-item__title"><strong>鈴木 花</strong> 様が <strong>「書道入門」</strong> の修了証を取得</div>
+                <div class="activity-item__time">3時間前</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-item__avatar" style="background: var(--color-kogane);">渡</div>
+              <div class="activity-item__content">
+                <div class="activity-item__title"><strong>渡辺 京子</strong> 様が <strong>「茶の湯の世界」</strong> をご購入</div>
+                <div class="activity-item__time">5時間前</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-serif-display" style="font-size: 16px;">人気講座 TOP 5</h3>
+              <span class="text-xs text-muted" style="letter-spacing: 0.1em;">今月</span>
+            </div>
+            <table class="data-table" style="border-radius: 0;">
+              <thead>
+                <tr>
+                  <th>講座</th>
+                  <th style="text-align: right;">受講者</th>
+                  <th style="text-align: right;">売上</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <span style="font-family: var(--font-serif); font-size: 16px; font-weight: 700; color: var(--color-kogane); min-width: 18px;">1</span>
+                      <span>侘び寂びの哲学</span>
+                    </div>
+                  </td>
+                  <td style="text-align: right;">248</td>
+                  <td style="text-align: right; font-family: var(--font-mono); color: var(--color-matcha); font-weight: 600;">¥942K</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <span style="font-family: var(--font-serif); font-size: 16px; font-weight: 700; color: var(--text-muted); min-width: 18px;">2</span>
+                      <span>書道入門</span>
+                    </div>
+                  </td>
+                  <td style="text-align: right;">412</td>
+                  <td style="text-align: right; font-family: var(--font-mono); color: var(--color-matcha); font-weight: 600;">¥1.15M</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <span style="font-family: var(--font-serif); font-size: 16px; font-weight: 700; color: var(--text-muted); min-width: 18px;">3</span>
+                      <span>俳句のこころ</span>
+                    </div>
+                  </td>
+                  <td style="text-align: right;">298</td>
+                  <td style="text-align: right; font-family: var(--font-mono); color: var(--color-matcha); font-weight: 600;">¥776K</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <span style="font-family: var(--font-serif); font-size: 16px; font-weight: 700; color: var(--text-muted); min-width: 18px;">4</span>
+                      <span>茶の湯の世界</span>
+                    </div>
+                  </td>
+                  <td style="text-align: right;">186</td>
+                  <td style="text-align: right; font-family: var(--font-mono); color: var(--color-matcha); font-weight: 600;">¥967K</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <span style="font-family: var(--font-serif); font-size: 16px; font-weight: 700; color: var(--text-muted); min-width: 18px;">5</span>
+                      <span>いけばな</span>
+                    </div>
+                  </td>
+                  <td style="text-align: right;">167</td>
+                  <td style="text-align: right; font-family: var(--font-mono); color: var(--color-matcha); font-weight: 600;">¥401K</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    window.KUAD.mountLayout("adminDash", { role: "admin", userInitial: "藤" });
+  </script>
+</body>
+</html>

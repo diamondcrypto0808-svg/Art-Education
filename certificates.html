@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>修了証｜京都藝術通信教育部</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .certs-layout {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: var(--space-5);
+    }
+
+    @media (max-width: 1180px) {
+      .certs-layout { grid-template-columns: 1fr; }
+    }
+
+    .cert-preview-wrapper {
+      background: var(--bg-primary);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .cert-actions {
+      display: flex;
+      gap: var(--space-2);
+      margin-top: var(--space-5);
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .cert-list-item {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      transition: all var(--transition-base);
+      cursor: pointer;
+      margin-bottom: var(--space-3);
+    }
+
+    .cert-list-item:hover { box-shadow: var(--shadow-md); border-color: var(--color-yamabuki); }
+    .cert-list-item.is-active { border-color: var(--color-shu); background: rgba(185,74,72,0.03); }
+
+    .cert-list-item__icon {
+      width: 48px;
+      height: 48px;
+      background: var(--color-yamabuki);
+      color: white;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .cert-list-item__icon svg { width: 24px; height: 24px; }
+
+    .cert-list-item__content { flex: 1; min-width: 0; }
+    .cert-list-item__title { font-family: var(--font-serif); font-size: 14px; font-weight: 600; line-height: 1.4; margin-bottom: 2px; }
+    .cert-list-item__date { font-size: 11px; color: var(--text-muted); letter-spacing: 0.05em; }
+
+    .requirements {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+    }
+
+    .req-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-2) 0;
+      font-size: 13px;
+    }
+
+    .req-item__check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .req-item--done .req-item__check {
+      background: var(--color-matcha);
+      color: white;
+    }
+    .req-item--pending .req-item__check {
+      background: var(--border-subtle);
+      color: var(--text-muted);
+    }
+    .req-item__check svg { width: 12px; height: 12px; }
+
+    .req-item__label { flex: 1; color: var(--text-secondary); }
+    .req-item--done .req-item__label { color: var(--text-primary); font-weight: 500; }
+    .req-item__value { font-size: 12px; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div data-mount="sidebar"></div>
+
+    <main class="app-main">
+      <div data-mount="topbar"></div>
+
+      <div class="page-content animate-fade-in">
+
+        <div class="page-header">
+          <div>
+            <div class="page-header__subtitle">Certificates</div>
+            <h1 class="page-header__title">修了証</h1>
+            <p class="page-header__description">
+              全課程を修了された講座の証として、京都藝術通信教育部より発行された修了証をPDFでダウンロードいただけます。
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="badge badge--gold" style="padding: 6px 14px;">
+              <svg viewBox="0 0 24 24" fill="currentColor" style="width:12px;height:12px;"><path d="M12 2l3 6.5L22 10l-5 4.5L18.5 22 12 18l-6.5 4L7 14.5 2 10l7-1.5z"/></svg>
+              取得済み 2 通
+            </span>
+          </div>
+        </div>
+
+        <div class="certs-layout">
+
+          <!-- LEFT — Certificate Preview -->
+          <div>
+            <div class="cert-preview-wrapper">
+              <!-- The Certificate -->
+              <div class="certificate" id="certificate">
+                <div class="certificate__eyebrow">CERTIFICATE OF COMPLETION</div>
+                <h1 class="certificate__title">修了証書</h1>
+                <p class="certificate__subtitle">Certificate of Completion</p>
+
+                <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.8; margin-bottom: var(--space-3);">
+                  ここに認証する
+                </p>
+
+                <div class="certificate__recipient">山田 真理子</div>
+
+                <p class="certificate__body">
+                  本学園が定める所定の課程を、優秀なる成績をもって修了せられたことを証し、ここに修了証を贈呈いたします。
+                </p>
+
+                <p class="certificate__course">侘び寂びの哲学｜日本美学入門</p>
+
+                <p style="font-size: 12px; color: var(--text-muted); letter-spacing: 0.1em; margin-bottom: var(--space-5);">
+                  全 12 講 • 修了率 100% • 修了テスト 92点
+                </p>
+
+                <div class="certificate__footer">
+                  <div class="certificate__sig">
+                    2026年 5月 13日
+                    <div class="certificate__sig-label">DATE OF ISSUANCE</div>
+                  </div>
+                  <div class="certificate__sig">
+                    中村 宗達
+                    <div class="certificate__sig-label">PRESIDENT</div>
+                  </div>
+                </div>
+
+                <!-- Seal -->
+                <div class="certificate__seal">
+                  京都<br />藝術<br />学園
+                </div>
+              </div>
+
+              <!-- Actions -->
+              <div class="cert-actions">
+                <button class="btn btn--primary" onclick="downloadPDF()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;"><path d="M12 3v12m-5-5l5 5 5-5M4 21h16"/></svg>
+                  PDFをダウンロード
+                </button>
+                <button class="btn btn--outline" onclick="printCert()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/></svg>
+                  印刷
+                </button>
+                <button class="btn btn--ghost" onclick="window.KUAD.showToast('共有リンクをコピーしました')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;"><path d="M10 14a5 5 0 007.5.5L21 11a5 5 0 00-7-7l-2 2"/><path d="M14 10a5 5 0 00-7.5-.5L3 13a5 5 0 007 7l2-2"/></svg>
+                  共有
+                </button>
+              </div>
+
+              <div class="divider-ornate">CERTIFICATE INFO</div>
+
+              <div class="grid grid-3 gap-3" style="text-align: center;">
+                <div>
+                  <div class="text-xs text-muted mb-2" style="letter-spacing: 0.2em;">CERTIFICATE ID</div>
+                  <div style="font-family: var(--font-mono); font-size: 13px; color: var(--text-primary);">KUAD-2026-05-008527</div>
+                </div>
+                <div>
+                  <div class="text-xs text-muted mb-2" style="letter-spacing: 0.2em;">VERIFICATION URL</div>
+                  <div style="font-family: var(--font-mono); font-size: 12px; color: var(--color-ai);">verify.kuad.ac.jp/8527</div>
+                </div>
+                <div>
+                  <div class="text-xs text-muted mb-2" style="letter-spacing: 0.2em;">VALIDITY</div>
+                  <div style="font-size: 13px; color: var(--color-matcha); font-weight: 600;">永久有効</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT — Cert list + requirements -->
+          <div>
+            <div class="panel-card" style="background: var(--bg-primary); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden;">
+              <div class="panel-card__header" style="padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--border-subtle);">
+                <strong style="font-family: var(--font-serif); font-size: 14px; letter-spacing: 0.05em;">取得済みの修了証</strong>
+              </div>
+              <div style="padding: var(--space-3);">
+                <div class="cert-list-item is-active">
+                  <div class="cert-list-item__icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="6"/><path d="M9 13l-2 8 5-3 5 3-2-8"/></svg>
+                  </div>
+                  <div class="cert-list-item__content">
+                    <div class="cert-list-item__title">侘び寂びの哲学｜日本美学入門</div>
+                    <div class="cert-list-item__date">2026/05/13 発行</div>
+                  </div>
+                </div>
+
+                <div class="cert-list-item">
+                  <div class="cert-list-item__icon" style="background: var(--color-matcha);">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="6"/><path d="M9 13l-2 8 5-3 5 3-2-8"/></svg>
+                  </div>
+                  <div class="cert-list-item__content">
+                    <div class="cert-list-item__title">書道入門｜筆の運びと心の整え</div>
+                    <div class="cert-list-item__date">2026/04/22 発行</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <h3 class="font-serif-display mt-5 mb-3" style="font-size: 14px; letter-spacing: 0.08em;">取得待ちの修了証</h3>
+
+            <div class="panel-card" style="background: var(--bg-primary); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-5); margin-bottom: var(--space-4);">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <div class="text-xs text-muted" style="letter-spacing: 0.2em;">IN PROGRESS</div>
+                  <h4 style="font-family: var(--font-serif); font-size: 15px; font-weight: 600; margin-top: 4px;">茶の湯の世界｜表千家流の歩み</h4>
+                </div>
+                <span class="badge badge--crimson">32%</span>
+              </div>
+
+              <div class="requirements">
+                <div class="req-item req-item--pending">
+                  <div class="req-item__check">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l5 5L20 7"/></svg>
+                  </div>
+                  <span class="req-item__label">全動画の80%以上を視聴</span>
+                  <span class="req-item__value">32%</span>
+                </div>
+                <div class="req-item req-item--done">
+                  <div class="req-item__check">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>
+                  </div>
+                  <span class="req-item__label">中間テストに合格</span>
+                  <span class="req-item__value">85点</span>
+                </div>
+                <div class="req-item req-item--pending">
+                  <div class="req-item__check">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l5 5L20 7"/></svg>
+                  </div>
+                  <span class="req-item__label">課題3点の提出・添削完了</span>
+                  <span class="req-item__value">1 / 3</span>
+                </div>
+                <div class="req-item req-item--pending">
+                  <div class="req-item__check">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l5 5L20 7"/></svg>
+                  </div>
+                  <span class="req-item__label">最終修了試験合格</span>
+                  <span class="req-item__value">未受験</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-card" style="background: var(--color-konjo); color: white; border-radius: var(--radius-lg); padding: var(--space-5); position: relative; overflow: hidden;">
+              <div style="position: absolute; right: -10px; bottom: -20px; font-family: var(--font-serif); font-size: 120px; color: rgba(201,168,91,0.08); font-weight: 700; line-height: 0.8;">證</div>
+              <div style="position: relative;">
+                <div style="font-size: 10px; color: var(--color-yamabuki); letter-spacing: 0.3em; margin-bottom: var(--space-2);">CERTIFICATE BENEFITS</div>
+                <h3 style="font-family: var(--font-serif); font-size: 16px; color: white; margin-bottom: var(--space-3); line-height: 1.5;">修了証の特典</h3>
+                <ul style="list-style: none; font-size: 12px; line-height: 2; color: rgba(255,255,255,0.8);">
+                  <li>◆ 国際的に検証可能なデジタル証明書</li>
+                  <li>◆ LinkedInプロフィールへ追加可能</li>
+                  <li>◆ 卒業生コミュニティへのアクセス</li>
+                  <li>◆ 上位講座 15% 割引</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    window.KUAD.mountLayout("certificates", { role: "student", userInitial: "山" });
+
+    function downloadPDF() {
+      window.KUAD.showToast("PDF生成中... 修了証をダウンロードしています");
+      // Trigger native print to PDF
+      setTimeout(() => {
+        window.print();
+      }, 500);
+    }
+
+    function printCert() {
+      window.print();
+    }
+  </script>
+</body>
+</html>

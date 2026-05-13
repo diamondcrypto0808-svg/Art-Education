@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>講座管理｜京都藝術通信教育部</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .admin-toolbar {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-3) var(--space-4);
+      display: flex;
+      gap: var(--space-3);
+      align-items: center;
+      margin-bottom: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .admin-toolbar__search {
+      flex: 1;
+      max-width: 320px;
+      position: relative;
+    }
+    .admin-toolbar__search input {
+      width: 100%;
+      padding: 8px 12px 8px 36px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      background: var(--bg-secondary);
+    }
+    .admin-toolbar__search input:focus {
+      outline: none;
+      background: white;
+      border-color: var(--color-konjo);
+    }
+    .admin-toolbar__search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+    .admin-toolbar__search-icon svg { width: 14px; height: 14px; }
+
+    .filter-chip {
+      padding: 6px 12px;
+      font-size: 12px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .filter-chip:hover { background: var(--bg-secondary); }
+    .filter-chip.is-active {
+      background: var(--color-konjo);
+      color: white;
+      border-color: var(--color-konjo);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-primary);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+    .data-table th, .data-table td {
+      padding: var(--space-3) var(--space-4);
+      text-align: left;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+    .data-table th {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      background: var(--bg-secondary);
+    }
+    .data-table tbody tr:last-child td { border-bottom: none; }
+    .data-table tbody tr:hover { background: var(--bg-secondary); }
+
+    .course-thumb {
+      width: 56px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      background-size: cover;
+      background-position: center;
+      flex-shrink: 0;
+    }
+
+    .table-action {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: all var(--transition-fast);
+    }
+    .table-action:hover { background: var(--color-konjo); color: white; }
+    .table-action--danger:hover { background: var(--color-shu); }
+    .table-action svg { width: 14px; height: 14px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,21,30,0.6);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+    }
+    .modal-backdrop.is-open { display: flex; }
+
+    .modal {
+      background: var(--bg-primary);
+      border-radius: var(--radius-lg);
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: modalIn 0.3s ease-out;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal__header {
+      padding: var(--space-5);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal__body { padding: var(--space-5); }
+
+    .modal__footer {
+      padding: var(--space-4) var(--space-5);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-2);
+    }
+
+    .lesson-row {
+      display: flex;
+      gap: var(--space-3);
+      align-items: center;
+      padding: var(--space-3);
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-2);
+    }
+    .lesson-row__handle {
+      color: var(--text-muted);
+      cursor: grab;
+    }
+    .lesson-row input {
+      flex: 1;
+      border: 1px solid var(--border-subtle);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      background: white;
+    }
+
+    .vimeo-input {
+      display: flex;
+      gap: var(--space-2);
+      margin-top: var(--space-2);
+    }
+    .vimeo-input input {
+      flex: 1;
+      border: 1px solid var(--border-subtle);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      background: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div data-mount="sidebar"></div>
+
+    <main class="app-main">
+      <div data-mount="topbar"></div>
+
+      <div class="page-content animate-fade-in">
+
+        <div class="page-header">
+          <div>
+            <div class="page-header__subtitle">Course Management</div>
+            <h1 class="page-header__title">講座管理</h1>
+            <p class="page-header__description">
+              講座の追加・編集・公開設定を行います。動画ごとに Vimeo / 外部CDN を設定可能。
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="btn btn--outline btn--sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;"><path d="M12 3v12m-5-5l5 5 5-5M4 21h16"/></svg>
+              CSV インポート
+            </button>
+            <button class="btn btn--primary" onclick="openModal()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;"><path d="M12 5v14M5 12h14"/></svg>
+              新規講座作成
+            </button>
+          </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="admin-toolbar">
+          <div class="admin-toolbar__search">
+            <span class="admin-toolbar__search-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+            </span>
+            <input type="text" placeholder="講座名・講師名で検索..." />
+          </div>
+          <div class="flex items-center gap-2" style="flex-wrap: wrap;">
+            <span class="filter-chip is-active">すべて</span>
+            <span class="filter-chip">公開中</span>
+            <span class="filter-chip">下書き</span>
+            <span class="filter-chip">アーカイブ</span>
+          </div>
+          <div style="flex: 1;"></div>
+          <select style="border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 6px 10px; font-size: 12px; background: white;">
+            <option>カテゴリーで絞り込み</option>
+            <option>美学・芸術思想</option>
+            <option>書道・墨蹟</option>
+            <option>茶道</option>
+            <option>華道・いけばな</option>
+            <option>詩歌・文学</option>
+          </select>
+        </div>
+
+        <!-- Course Table -->
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 36px;"><input type="checkbox" style="accent-color: var(--color-konjo);" /></th>
+              <th>講座</th>
+              <th>講師</th>
+              <th>動画数</th>
+              <th>受講者</th>
+              <th>料金</th>
+              <th>状態</th>
+              <th style="text-align: right;">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="checkbox" style="accent-color: var(--color-konjo);" /></td>
+              <td>
+                <div class="flex items-center gap-3">
+                  <div class="course-thumb" style="background-image: linear-gradient(135deg, rgba(26,58,92,0.4), rgba(185,74,72,0.4)), url('https://images.unsplash.com/photo-1542640244-7e672d6cef4e?w=200');"></div>
+                  <div>
+                    <div style="font-family: var(--font-serif); font-weight: 600; font-size: 13px;">侘び寂びの哲学</div>
+                    <div style="font-size: 10px; color: var(--text-muted); letter-spacing: 0.05em;">WBI-101 • 美学・芸術思想</div>
+                  </div>
+                </div>
+              </td>
+              <td>中村 宗達 教授</td>
+              <td>12</td>
+              <td>248</td>
+              <td style="font-family: var(--font-mono);">¥38,000</td>
+              <td><span class="badge badge--success"><span class="badge__dot"></span>公開中</span></td>
+              <td style="text-align: right;">
+                <button class="table-action" onclick="openModal('edit')" title="編集">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5M18.5 2.5a2.1 2.1 0 113 3L12 15l-4 1 1-4z"/></svg>
+                </button>
+                <button class="table-action" title="動画管理">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3v-4z"/></svg>
+                </button>
+                <button class="table-action table-action--danger" title="削除">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z"/></svg>
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" style="accent-color: var(--color-konjo);" /></td>
+              <td>
+                <div class="flex items-center gap-3">
+                  <div class="course-thumb" style="background-image: linear-gradient(135deg, rgba(26,58,92,0.4), rgba(185,74,72,0.4)), url('https://images.unsplash.com/photo-1528459801416-a9e53bbf4e17?w=200');"></div>
+                  <div>
+                    <div style="font-family: var(--font-serif); font-weight: 600; font-size: 13px;">書道入門</div>
+                    <div style="font-size: 10px; color: var(--text-muted); letter-spacing: 0.05em;">JCL-201 • 書道・墨蹟</div>
+                  </div>
+                </div>
+              </td>
+              <td>白石 蘭 講師</td>
+              <td>10</td>
+              <td>412</td>
+              <td style="font-family: var(--font-mono);">¥28,000</td>
+              <td><span class="badge badge--success"><span class="badge__dot"></span>公開中</span></td>
+              <td style="text-align: right;">
+                <button class="table-action" onclick="openModal('edit')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5M18.5 2.5a2.1 2.1 0 113 3L12 15l-4 1 1-4z"/></svg></button>
+                <button class="table-action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3v-4z"/></svg></button>
+                <button class="table-action table-action--danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z"/></svg></button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" style="accent-color: var(--color-konjo);" /></td>
+              <td>
+                <div class="flex items-center gap-3">
+                  <div class="course-thumb" style="background-image: linear-gradient(135deg, rgba(26,58,92,0.4), rgba(185,74,72,0.4)), url('https://images.unsplash.com/photo-1545048702-79362596cdc9?w=200');"></div>
+                  <div>
+                    <div style="font-family: var(--font-serif); font-weight: 600; font-size: 13px;">茶の湯の世界</div>
+                    <div style="font-size: 10px; color: var(--text-muted); letter-spacing: 0.05em;">TEA-301 • 茶道</div>
+                  </div>
+                </div>
+              </td>
+              <td>千宗 美和子 教授</td>
+              <td>15</td>
+              <td>186</td>
+              <td style="font-family: var(--font-mono);">¥52,000</td>
+              <td><span class="badge badge--success"><span class="badge__dot"></span>公開中</span></td>
+              <td style="text-align: right;">
+                <button class="table-action" onclick="openModal('edit')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5M18.5 2.5a2.1 2.1 0 113 3L12 15l-4 1 1-4z"/></svg></button>
+                <button class="table-action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3v-4z"/></svg></button>
+                <button class="table-action table-action--danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z"/></svg></button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" style="accent-color: var(--color-konjo);" /></td>
+              <td>
+                <div class="flex items-center gap-3">
+                  <div class="course-thumb" style="background-image: linear-gradient(135deg, rgba(26,58,92,0.4), rgba(185,74,72,0.4)), url('https://images.unsplash.com/photo-1490723286627-4b66e6b2882a?w=200');"></div>
+                  <div>
+                    <div style="font-family: var(--font-serif); font-weight: 600; font-size: 13px;">いけばな｜池坊</div>
+                    <div style="font-size: 10px; color: var(--text-muted); letter-spacing: 0.05em;">IKE-150 • 華道</div>
+                  </div>
+                </div>
+              </td>
+              <td>池坊 真理 講師</td>
+              <td>8</td>
+              <td>167</td>
+              <td style="font-family: var(--font-mono);">¥24,000</td>
+              <td><span class="badge badge--gold"><span class="badge__dot"></span>近日開講</span></td>
+              <td style="text-align: right;">
+                <button class="table-action" onclick="openModal('edit')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5M18.5 2.5a2.1 2.1 0 113 3L12 15l-4 1 1-4z"/></svg></button>
+                <button class="table-action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3v-4z"/></svg></button>
+                <button class="table-action table-action--danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z"/></svg></button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" style="accent-color: var(--color-konjo);" /></td>
+              <td>
+                <div class="flex items-center gap-3">
+                  <div class="course-thumb" style="background-image: linear-gradient(135deg, rgba(26,58,92,0.4), rgba(185,74,72,0.4)), url('https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=200');"></div>
+                  <div>
+                    <div style="font-family: var(--font-serif); font-weight: 600; font-size: 13px;">俳句のこころ</div>
+                    <div style="font-size: 10px; color: var(--text-muted); letter-spacing: 0.05em;">POE-220 • 詩歌・文学</div>
+                  </div>
+                </div>
+              </td>
+              <td>小林 一茶郎 教授</td>
+              <td>10</td>
+              <td>298</td>
+              <td style="font-family: var(--font-mono);">¥26,000</td>
+              <td><span class="badge badge--success"><span class="badge__dot"></span>公開中</span></td>
+              <td style="text-align: right;">
+                <button class="table-action" onclick="openModal('edit')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5M18.5 2.5a2.1 2.1 0 113 3L12 15l-4 1 1-4z"/></svg></button>
+                <button class="table-action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3v-4z"/></svg></button>
+                <button class="table-action table-action--danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z"/></svg></button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" style="accent-color: var(--color-konjo);" /></td>
+              <td>
+                <div class="flex items-center gap-3">
+                  <div class="course-thumb" style="background-image: linear-gradient(135deg, rgba(26,58,92,0.4), rgba(185,74,72,0.4)), url('https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=200');"></div>
+                  <div>
+                    <div style="font-family: var(--font-serif); font-weight: 600; font-size: 13px;">日本建築の意匠</div>
+                    <div style="font-size: 10px; color: var(--text-muted); letter-spacing: 0.05em;">ARC-301 • 建築・空間</div>
+                  </div>
+                </div>
+              </td>
+              <td>黒川 直人 教授</td>
+              <td>14</td>
+              <td>142</td>
+              <td style="font-family: var(--font-mono);">¥48,000</td>
+              <td><span class="badge" style="background: rgba(159,163,166,0.15); color: var(--text-muted);"><span class="badge__dot"></span>下書き</span></td>
+              <td style="text-align: right;">
+                <button class="table-action" onclick="openModal('edit')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5M18.5 2.5a2.1 2.1 0 113 3L12 15l-4 1 1-4z"/></svg></button>
+                <button class="table-action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3v-4z"/></svg></button>
+                <button class="table-action table-action--danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z"/></svg></button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="flex items-center justify-between mt-4">
+          <div class="text-sm text-muted">全 6 件中 1 〜 6 件を表示</div>
+          <div class="flex items-center gap-2">
+            <button class="btn btn--ghost btn--sm" disabled style="opacity: 0.4;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:12px;height:12px;"><path d="M15 6l-6 6 6 6"/></svg>
+              前へ
+            </button>
+            <button class="btn btn--ghost btn--sm">次へ
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:12px;height:12px;"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Course Edit Modal -->
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <div class="modal__header">
+        <h2 class="font-serif-display" style="font-size: 18px;" id="modalTitle">新規講座の作成</h2>
+        <button class="icon-btn" onclick="closeModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:16px;height:16px;"><path d="M6 6l12 12M6 18L18 6"/></svg>
+        </button>
+      </div>
+      <div class="modal__body">
+        <div class="grid grid-2 gap-3">
+          <div class="form-group">
+            <label class="form-label">講座コード</label>
+            <input type="text" class="form-input" placeholder="WBI-101" style="font-family: var(--font-mono);" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">カテゴリー</label>
+            <select class="form-input">
+              <option>美学・芸術思想</option>
+              <option>書道・墨蹟</option>
+              <option>茶道</option>
+              <option>華道・いけばな</option>
+              <option>詩歌・文学</option>
+              <option>日本建築・空間</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">講座タイトル</label>
+          <input type="text" class="form-input" placeholder="例: 侘び寂びの哲学｜日本美学入門" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">講座説明</label>
+          <textarea class="form-input" rows="3" style="font-family: var(--font-sans);" placeholder="千利休、芭蕉、世阿弥に至る日本美学の系譜を辿りながら、現代に生きる「侘び寂び」の精神を体系的に学びます。"></textarea>
+        </div>
+
+        <div class="grid grid-3 gap-3">
+          <div class="form-group">
+            <label class="form-label">担当講師</label>
+            <select class="form-input">
+              <option>中村 宗達 教授</option>
+              <option>白石 蘭 講師</option>
+              <option>千宗 美和子 教授</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">買い切り価格</label>
+            <input type="text" class="form-input" placeholder="¥38,000" style="font-family: var(--font-mono);" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">月額価格</label>
+            <input type="text" class="form-input" placeholder="¥4,800" style="font-family: var(--font-mono);" />
+          </div>
+        </div>
+
+        <!-- Lessons / Videos -->
+        <div class="flex items-center justify-between mt-3 mb-2">
+          <label class="form-label" style="margin-bottom: 0;">講義動画 (Vimeoから取り込み)</label>
+          <button class="btn btn--outline btn--sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:12px;height:12px;"><path d="M12 5v14M5 12h14"/></svg>
+            動画を追加
+          </button>
+        </div>
+
+        <div class="lesson-row">
+          <span class="lesson-row__handle">⋮⋮</span>
+          <span style="font-family: var(--font-serif); font-weight: 600; min-width: 24px;">1</span>
+          <input type="text" placeholder="講義タイトル" value="序講｜美意識の系譜" />
+          <input type="text" placeholder="https://vimeo.com/..." style="max-width: 200px;" value="vimeo.com/12345678" />
+          <button class="table-action table-action--danger">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+          </button>
+        </div>
+        <div class="lesson-row">
+          <span class="lesson-row__handle">⋮⋮</span>
+          <span style="font-family: var(--font-serif); font-weight: 600; min-width: 24px;">2</span>
+          <input type="text" placeholder="講義タイトル" value="千利休と侘びの誕生" />
+          <input type="text" placeholder="https://vimeo.com/..." style="max-width: 200px;" value="vimeo.com/12345679" />
+          <button class="table-action table-action--danger">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+          </button>
+        </div>
+        <div class="lesson-row">
+          <span class="lesson-row__handle">⋮⋮</span>
+          <span style="font-family: var(--font-serif); font-weight: 600; min-width: 24px;">3</span>
+          <input type="text" placeholder="講義タイトル" value="禅と茶の湯" />
+          <input type="text" placeholder="https://vimeo.com/..." style="max-width: 200px;" value="vimeo.com/12345680" />
+          <button class="table-action table-action--danger">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+          </button>
+        </div>
+
+        <div class="grid grid-2 gap-3 mt-3">
+          <div class="form-group">
+            <label class="form-label">公開状態</label>
+            <select class="form-input">
+              <option>公開する</option>
+              <option>下書き</option>
+              <option>近日開講として予告</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">修了条件</label>
+            <select class="form-input">
+              <option>視聴完了 + テスト合格</option>
+              <option>視聴完了のみ</option>
+              <option>視聴完了 + 課題提出</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn--ghost" onclick="closeModal()">キャンセル</button>
+        <button class="btn btn--outline">下書き保存</button>
+        <button class="btn btn--primary" onclick="saveCourse()">公開する</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    window.KUAD.mountLayout("adminCourses", { role: "admin", userInitial: "藤" });
+
+    function openModal(mode) {
+      document.getElementById("modal").classList.add("is-open");
+      document.getElementById("modalTitle").textContent = mode === "edit" ? "講座を編集" : "新規講座の作成";
+    }
+
+    function closeModal() {
+      document.getElementById("modal").classList.remove("is-open");
+    }
+
+    function saveCourse() {
+      closeModal();
+      window.KUAD.showToast("講座を保存しました");
+    }
+  </script>
+</body>
+</html>

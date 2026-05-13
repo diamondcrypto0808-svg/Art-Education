@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>メッセージ｜京都藝術通信教育部</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .info-panel {
+      width: 320px;
+      border-left: 1px solid var(--border-subtle);
+      background: var(--bg-primary);
+      padding: var(--space-5);
+      overflow-y: auto;
+      display: none;
+    }
+
+    @media (min-width: 1280px) {
+      .chat-layout { grid-template-columns: 320px 1fr 300px; }
+      .info-panel { display: block; }
+    }
+
+    .info-panel__avatar {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto var(--space-3);
+      background: var(--color-konjo);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 600;
+    }
+
+    .info-panel__name {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .info-panel__role {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+      letter-spacing: 0.1em;
+      margin-bottom: var(--space-4);
+    }
+
+    .info-section { margin-bottom: var(--space-5); }
+    .info-section__title {
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: var(--space-2);
+      font-weight: 600;
+    }
+
+    .info-section__item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .info-section__item svg { width: 14px; height: 14px; color: var(--text-muted); }
+
+    .info-button {
+      width: 100%;
+      padding: var(--space-3);
+      text-align: left;
+      font-size: 13px;
+      color: var(--text-secondary);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      transition: background var(--transition-fast);
+    }
+    .info-button:hover { background: var(--bg-secondary); }
+    .info-button svg { width: 16px; height: 16px; }
+
+    .chat-msg__attachment {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      padding: var(--space-3);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      max-width: 280px;
+      margin-top: var(--space-2);
+    }
+
+    .chat-msg--sent .chat-msg__attachment {
+      background: rgba(255,255,255,0.1);
+    }
+
+    .chat-msg__attachment-icon {
+      width: 36px;
+      height: 36px;
+      background: rgba(185,74,72,0.15);
+      color: var(--color-shu);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .chat-msg--sent .chat-msg__attachment-icon { background: rgba(201,168,91,0.2); color: var(--color-yamabuki); }
+
+    .chat-msg__attachment-name { font-size: 12px; font-weight: 500; line-height: 1.4; }
+    .chat-msg__attachment-size { font-size: 10px; opacity: 0.7; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div data-mount="sidebar"></div>
+
+    <main class="app-main">
+      <div data-mount="topbar"></div>
+
+      <div class="page-content animate-fade-in" style="padding-bottom: var(--space-4);">
+
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <div class="page-header__subtitle">Messages</div>
+            <h1 class="page-header__title" style="margin-bottom: 0;">メッセージ</h1>
+          </div>
+          <button class="btn btn--primary btn--sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;"><path d="M12 5v14M5 12h14"/></svg>
+            新規メッセージ
+          </button>
+        </div>
+
+        <div class="chat-layout">
+
+          <!-- Chat List -->
+          <div class="chat-list">
+            <div class="chat-list__header">
+              <div class="flex items-center justify-between">
+                <strong style="font-size: 13px; letter-spacing: 0.05em;">受信トレイ</strong>
+                <span style="font-size: 11px; color: var(--text-muted);">12 件</span>
+              </div>
+              <div class="chat-list__search">
+                <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-light);">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+                </span>
+                <input type="text" placeholder="講師・受講者を検索..." />
+              </div>
+            </div>
+
+            <div class="chat-list__items">
+              <div class="chat-list__item is-active" onclick="selectChat(this, '中', '中村 宗達 教授', '美学・芸術思想 — 侘び寂びの哲学')">
+                <div class="avatar" style="background: var(--color-ai);">中</div>
+                <div class="chat-list__content">
+                  <div class="chat-list__row">
+                    <span class="chat-list__name">中村 宗達 教授</span>
+                    <span class="chat-list__time">12分前</span>
+                  </div>
+                  <div class="chat-list__preview">課題拝見しました。次の段階...</div>
+                </div>
+                <span class="chat-list__badge">2</span>
+              </div>
+
+              <div class="chat-list__item" onclick="selectChat(this, '白', '白石 蘭 講師', '書道入門 — 修了講師')">
+                <div class="avatar" style="background: var(--color-matcha);">白</div>
+                <div class="chat-list__content">
+                  <div class="chat-list__row">
+                    <span class="chat-list__name">白石 蘭 講師</span>
+                    <span class="chat-list__time">3時間前</span>
+                  </div>
+                  <div class="chat-list__preview">修了おめでとうございます</div>
+                </div>
+              </div>
+
+              <div class="chat-list__item" onclick="selectChat(this, '千', '千宗 美和子 教授', '茶道 — 表千家流')">
+                <div class="avatar" style="background: var(--color-shu);">千</div>
+                <div class="chat-list__content">
+                  <div class="chat-list__row">
+                    <span class="chat-list__name">千宗 美和子 教授</span>
+                    <span class="chat-list__time">昨日</span>
+                  </div>
+                  <div class="chat-list__preview">来週の面談の件、承知しま...</div>
+                </div>
+                <span class="chat-list__badge">1</span>
+              </div>
+
+              <div class="chat-list__item" onclick="selectChat(this, '事', '事務局', '京都藝術通信教育部')">
+                <div class="avatar" style="background: var(--color-konjo);">事</div>
+                <div class="chat-list__content">
+                  <div class="chat-list__row">
+                    <span class="chat-list__name">事務局</span>
+                    <span class="chat-list__time">2日前</span>
+                  </div>
+                  <div class="chat-list__preview">5月期講座のご案内が届きました</div>
+                </div>
+              </div>
+
+              <div class="chat-list__item" onclick="selectChat(this, '小', '小林 一茶郎 教授', '俳句のこころ')">
+                <div class="avatar" style="background: var(--color-matcha);">小</div>
+                <div class="chat-list__content">
+                  <div class="chat-list__row">
+                    <span class="chat-list__name">小林 一茶郎 教授</span>
+                    <span class="chat-list__time">5/8</span>
+                  </div>
+                  <div class="chat-list__preview">十七音の響きについて...</div>
+                </div>
+              </div>
+
+              <div class="chat-list__item" onclick="selectChat(this, '黒', '黒川 直人 教授', '日本建築の意匠')">
+                <div class="avatar" style="background: var(--color-ai-light);">黒</div>
+                <div class="chat-list__content">
+                  <div class="chat-list__row">
+                    <span class="chat-list__name">黒川 直人 教授</span>
+                    <span class="chat-list__time">5/5</span>
+                  </div>
+                  <div class="chat-list__preview">桂離宮の資料を共有します</div>
+                </div>
+              </div>
+
+              <div class="chat-list__item" onclick="selectChat(this, '池', '池坊 真理 講師', 'いけばな')">
+                <div class="avatar" style="background: var(--color-kogane);">池</div>
+                <div class="chat-list__content">
+                  <div class="chat-list__row">
+                    <span class="chat-list__name">池坊 真理 講師</span>
+                    <span class="chat-list__time">4/29</span>
+                  </div>
+                  <div class="chat-list__preview">花材についてのご質問は...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chat Window -->
+          <div class="chat-window">
+            <div class="chat-window__header">
+              <div class="avatar" style="background: var(--color-ai);" id="chatAvatar">中</div>
+              <div style="flex: 1;">
+                <div class="chat-window__title" id="chatTitle">中村 宗達 教授</div>
+                <div class="chat-window__subtitle" id="chatSubtitle">
+                  <span class="dot dot--online" style="background: var(--color-matcha);"></span>
+                  オンライン • 美学・芸術思想
+                </div>
+              </div>
+              <button class="icon-btn" title="ビデオ通話">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3v-4z"/></svg>
+              </button>
+              <button class="icon-btn" title="情報">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M12 11v5"/></svg>
+              </button>
+              <button class="icon-btn">
+                <svg viewBox="0 0 24 24" fill="currentColor" style="width:16px;height:16px;"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+              </button>
+            </div>
+
+            <div class="chat-window__messages" id="chatMessages">
+              <div class="chat-msg__day">2026年 5月 12日（月）</div>
+
+              <div class="chat-msg">
+                <div class="avatar avatar--sm" style="background: var(--color-ai);">中</div>
+                <div>
+                  <div class="chat-msg__bubble">
+                    山田様、こんにちは。<br />
+                    第八講「無常ともののあはれ」の課題、確かに拝見いたしました。
+                  </div>
+                  <div class="chat-msg__meta">14:23</div>
+                </div>
+              </div>
+
+              <div class="chat-msg">
+                <div class="avatar avatar--sm" style="background: var(--color-ai);">中</div>
+                <div>
+                  <div class="chat-msg__bubble">
+                    芭蕉の「奥の細道」を引きながら、無常観を現代の視座から論じられた点、大変興味深く読みました。特に「夏草や 兵どもが 夢の跡」の解釈は、独自の視点があり感服いたします。
+                  </div>
+                  <div class="chat-msg__meta">14:24</div>
+                </div>
+              </div>
+
+              <div class="chat-msg chat-msg--sent">
+                <div class="avatar avatar--sm" style="background: var(--color-shu);">山</div>
+                <div>
+                  <div class="chat-msg__bubble">
+                    中村先生、お忙しい中にご講評を賜り、誠にありがとうございます。<br />
+                    次の課題に取り組むにあたり、参考図書のおすすめなどございましたら、ぜひご教示いただけますと幸いです。
+                  </div>
+                  <div class="chat-msg__meta">14:42 ✓ 既読</div>
+                </div>
+              </div>
+
+              <div class="chat-msg__day">2026年 5月 13日（火）</div>
+
+              <div class="chat-msg">
+                <div class="avatar avatar--sm" style="background: var(--color-ai);">中</div>
+                <div>
+                  <div class="chat-msg__bubble">
+                    おはようございます。<br />
+                    次の課題「俳諧と無常観」に向けて、以下の資料をご参照いただくとよろしいかと思います。
+                  </div>
+                  <div class="chat-msg__attachment">
+                    <div class="chat-msg__attachment-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:18px;height:18px;"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9l-6-6z"/></svg>
+                    </div>
+                    <div>
+                      <div class="chat-msg__attachment-name">芭蕉と無常観 — 参考資料.pdf</div>
+                      <div class="chat-msg__attachment-size">A4 / 24ページ / 4.2MB</div>
+                    </div>
+                  </div>
+                  <div class="chat-msg__meta">09:15</div>
+                </div>
+              </div>
+
+              <div class="chat-msg">
+                <div class="avatar avatar--sm" style="background: var(--color-ai);">中</div>
+                <div>
+                  <div class="chat-msg__bubble">
+                    また、来週木曜 14:00 のオンライン面談で、より詳しいお話をさせていただきます。それまでに資料に目を通していただけますと幸いです。
+                  </div>
+                  <div class="chat-msg__meta">09:16</div>
+                </div>
+              </div>
+
+              <div class="chat-msg chat-msg--sent">
+                <div class="avatar avatar--sm" style="background: var(--color-shu);">山</div>
+                <div>
+                  <div class="chat-msg__bubble">
+                    ありがとうございます。早速、本日の通勤中に拝読いたします。<br />
+                    面談、楽しみにしております。
+                  </div>
+                  <div class="chat-msg__meta">10:32 ✓ 既読</div>
+                </div>
+              </div>
+
+              <div class="chat-msg">
+                <div class="avatar avatar--sm" style="background: var(--color-ai);">中</div>
+                <div>
+                  <div class="chat-msg__bubble">
+                    こちらこそ、楽しみにしております。<br />
+                    なお、Zoom リンクは前日にご案内いたします。
+                  </div>
+                  <div class="chat-msg__meta">11:48</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="chat-window__composer">
+              <button class="icon-btn" title="添付">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21.4 11l-9.2 9.2a5 5 0 01-7-7l9.2-9.2a3.5 3.5 0 015 5L10.3 18a2 2 0 01-3-3l8-8"/></svg>
+              </button>
+              <input type="text" class="chat-window__input" placeholder="メッセージを入力..." id="msgInput" onkeypress="if(event.key==='Enter')sendMsg()" />
+              <button class="chat-window__send" onclick="sendMsg()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12L21 4l-7 17-2-8-7-1z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Info Panel -->
+          <div class="info-panel">
+            <div class="info-panel__avatar" id="infoAvatar">中</div>
+            <div class="info-panel__name" id="infoName">中村 宗達 教授</div>
+            <div class="info-panel__role" id="infoRole">京都藝術大学 美学研究科</div>
+
+            <div class="info-section">
+              <div class="info-section__title">担当講座</div>
+              <div class="info-section__item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3v-4z"/></svg>
+                侘び寂びの哲学
+              </div>
+              <div class="info-section__item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3v-4z"/></svg>
+                日本美学概論 (近日)
+              </div>
+            </div>
+
+            <div class="info-section">
+              <div class="info-section__title">プロフィール</div>
+              <div class="info-section__item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 12c0 6-4 10-10 10s-10-4-10-10S6 2 12 2s10 4 10 10z"/></svg>
+                日本学士院賞 受賞
+              </div>
+              <div class="info-section__item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4v16a2 2 0 002 2h14V4H6a2 2 0 00-2 2z"/></svg>
+                著書 12 冊
+              </div>
+              <div class="info-section__item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>
+                指導歴 35 年
+              </div>
+            </div>
+
+            <div class="info-section">
+              <div class="info-section__title">アクション</div>
+              <button class="info-button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3v-4z"/></svg>
+                オンライン面談を予約
+              </button>
+              <button class="info-button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+                予定を確認
+              </button>
+              <button class="info-button" style="color: var(--color-shu);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 17l-7-5 7-5M22 12H2"/></svg>
+                アーカイブ
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    window.KUAD.mountLayout("messages", { role: "student", userInitial: "山" });
+
+    function selectChat(el, initial, name, role) {
+      document.querySelectorAll(".chat-list__item").forEach(i => i.classList.remove("is-active"));
+      el.classList.add("is-active");
+      const badge = el.querySelector(".chat-list__badge");
+      if (badge) badge.remove();
+
+      document.getElementById("chatAvatar").textContent = initial;
+      document.getElementById("chatTitle").textContent = name;
+      document.getElementById("chatSubtitle").innerHTML = `<span class="dot dot--online" style="background: var(--color-matcha);"></span> オンライン • ${role}`;
+      const infoAvatar = document.getElementById("infoAvatar");
+      const infoName = document.getElementById("infoName");
+      const infoRole = document.getElementById("infoRole");
+      if (infoAvatar) infoAvatar.textContent = initial;
+      if (infoName) infoName.textContent = name;
+      if (infoRole) infoRole.textContent = role;
+    }
+
+    function sendMsg() {
+      const input = document.getElementById("msgInput");
+      const value = input.value.trim();
+      if (!value) return;
+
+      const messages = document.getElementById("chatMessages");
+      const now = new Date();
+      const hh = now.getHours().toString().padStart(2, "0");
+      const mm = now.getMinutes().toString().padStart(2, "0");
+
+      const msg = document.createElement("div");
+      msg.className = "chat-msg chat-msg--sent";
+      msg.innerHTML = `
+        <div class="avatar avatar--sm" style="background: var(--color-shu);">山</div>
+        <div>
+          <div class="chat-msg__bubble">${value.replace(/</g, "&lt;")}</div>
+          <div class="chat-msg__meta">${hh}:${mm}</div>
+        </div>
+      `;
+      messages.appendChild(msg);
+      input.value = "";
+      messages.scrollTop = messages.scrollHeight;
+
+      // Simulate reply
+      setTimeout(() => {
+        const reply = document.createElement("div");
+        reply.className = "chat-msg";
+        reply.innerHTML = `
+          <div class="avatar avatar--sm" style="background: var(--color-ai);">中</div>
+          <div>
+            <div class="chat-msg__bubble">承知いたしました。<br />ご返信ありがとうございます。</div>
+            <div class="chat-msg__meta">${hh}:${mm}</div>
+          </div>
+        `;
+        messages.appendChild(reply);
+        messages.scrollTop = messages.scrollHeight;
+      }, 1200);
+    }
+
+    // Scroll to bottom on load
+    const messages = document.getElementById("chatMessages");
+    messages.scrollTop = messages.scrollHeight;
+  </script>
+</body>
+</html>

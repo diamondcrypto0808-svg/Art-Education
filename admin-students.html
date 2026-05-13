@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>受講者管理｜京都藝術通信教育部</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .admin-toolbar {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-3) var(--space-4);
+      display: flex;
+      gap: var(--space-3);
+      align-items: center;
+      margin-bottom: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .admin-toolbar__search {
+      flex: 1;
+      max-width: 320px;
+      position: relative;
+    }
+    .admin-toolbar__search input {
+      width: 100%;
+      padding: 8px 12px 8px 36px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      background: var(--bg-secondary);
+    }
+    .admin-toolbar__search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+    .admin-toolbar__search-icon svg { width: 14px; height: 14px; }
+
+    .filter-chip {
+      padding: 6px 12px;
+      font-size: 12px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .filter-chip:hover { background: var(--bg-secondary); }
+    .filter-chip.is-active {
+      background: var(--color-konjo);
+      color: white;
+      border-color: var(--color-konjo);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-primary);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+    .data-table th, .data-table td {
+      padding: var(--space-3) var(--space-4);
+      text-align: left;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+    .data-table th {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      background: var(--bg-secondary);
+    }
+    .data-table tbody tr:last-child td { border-bottom: none; }
+    .data-table tbody tr:hover { background: var(--bg-secondary); }
+
+    .progress-mini {
+      width: 80px;
+      height: 6px;
+      background: var(--bg-secondary);
+      border-radius: 3px;
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-mini__bar {
+      height: 100%;
+      background: linear-gradient(to right, var(--color-konjo), var(--color-shu));
+      border-radius: 3px;
+      transition: width var(--transition-base);
+    }
+
+    .table-action {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: all var(--transition-fast);
+    }
+    .table-action:hover { background: var(--color-konjo); color: white; }
+    .table-action svg { width: 14px; height: 14px; }
+
+    .stat-mini {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    .stat-mini__icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .stat-mini__icon svg { width: 18px; height: 18px; }
+    .stat-mini__num { font-family: var(--font-serif); font-size: 20px; font-weight: 700; line-height: 1.1; }
+    .stat-mini__label { font-size: 11px; color: var(--text-muted); letter-spacing: 0.05em; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div data-mount="sidebar"></div>
+
+    <main class="app-main">
+      <div data-mount="topbar"></div>
+
+      <div class="page-content animate-fade-in">
+
+        <div class="page-header">
+          <div>
+            <div class="page-header__subtitle">Student Management</div>
+            <h1 class="page-header__title">受講者管理</h1>
+            <p class="page-header__description">
+              受講者の進捗・登録情報・支払い状況を一元管理いたします。
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="btn btn--outline btn--sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;"><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+              CSV 出力
+            </button>
+            <button class="btn btn--primary btn--sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M19 8v6M16 11h6"/></svg>
+              受講者追加
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick stats -->
+        <div class="grid grid-4 gap-3 mb-5 stagger">
+          <div class="stat-mini">
+            <div class="stat-mini__icon" style="background: rgba(26,58,92,0.08); color: var(--color-konjo);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="8" r="3"/><path d="M3 21c0-3 3-5 6-5s6 2 6 5"/></svg>
+            </div>
+            <div>
+              <div class="stat-mini__num">347</div>
+              <div class="stat-mini__label">総受講者数</div>
+            </div>
+          </div>
+          <div class="stat-mini">
+            <div class="stat-mini__icon" style="background: rgba(107,124,90,0.12); color: var(--color-matcha);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>
+            </div>
+            <div>
+              <div class="stat-mini__num">298</div>
+              <div class="stat-mini__label">アクティブ</div>
+            </div>
+          </div>
+          <div class="stat-mini">
+            <div class="stat-mini__icon" style="background: rgba(201,168,91,0.15); color: var(--color-kogane);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="6"/><path d="M9 13l-2 8 5-3 5 3-2-8"/></svg>
+            </div>
+            <div>
+              <div class="stat-mini__num">218</div>
+              <div class="stat-mini__label">修了証取得済</div>
+            </div>
+          </div>
+          <div class="stat-mini">
+            <div class="stat-mini__icon" style="background: rgba(185,74,72,0.1); color: var(--color-shu);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 12l10 10 10-10L12 2zM12 8v4M12 16h.01"/></svg>
+            </div>
+            <div>
+              <div class="stat-mini__num">12</div>
+              <div class="stat-mini__label">要フォロー</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="admin-toolbar">
+          <div class="admin-toolbar__search">
+            <span class="admin-toolbar__search-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+            </span>
+            <input type="text" placeholder="氏名・メールアドレス・学籍番号で検索..." />
+          </div>
+          <div class="flex items-center gap-2" style="flex-wrap: wrap;">
+            <span class="filter-chip is-active">すべて</span>
+            <span class="filter-chip">アクティブ</span>
+            <span class="filter-chip">休止中</span>
+            <span class="filter-chip">体験中</span>
+            <span class="filter-chip">支払い遅延</span>
+          </div>
+        </div>
+
+        <!-- Students Table -->
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 36px;"><input type="checkbox" style="accent-color: var(--color-konjo);" /></th>
+              <th>受講者</th>
+              <th>学籍番号</th>
+              <th>登録日</th>
+              <th>受講中講座</th>
+              <th>進捗</th>
+              <th>プラン</th>
+              <th>状態</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="checkbox" style="accent-color: var(--color-konjo);" /></td>
+              <td>
+                <div class="flex items-center gap-3">
+                  <div class="avatar" style="background: var(--color-shu);">山</div>
+                  <div>
+                    <div style="font-weight: 600;">山田 真理子</div>
+                    <div style="font-size: 11px; color: var(--text-muted);">mariko.y@example.jp</div>
+                  </div>
+                </div>
+              </td>
+              <td style="font-family: var(--font-mono); font-size: 12px;">KUAD-20250318</td>
+              <td>2026/03/18</td>
+              <td>侘び寂びの哲学</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="progress-mini"><div class="progress-mini__bar" style="width: 65%;"></div></div>
+                  <span style="font-size: 11px; font-weight: 600;">65%</span>
+                </div>
+              </td>
+              <td><span class="badge"><span class="badge__dot"></span>月額</span></td>
+              <td><span class="badge badge--success"><span class="badge__dot"></span>アクティブ</span></td>
+              <td>
+                <button class="table-action"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" style="accent-color: var(--color-konjo);" /></td>
+              <td>
+                <div class="flex items-center gap-3">
+                  <div class="avatar" style="background: var(--color-matcha);">佐</div>
+                  <div>
+                    <div style="font-weight: 600;">佐藤 健一</div>
+                    <div style="font-size: 11px; color: var(--text-muted);">k.satou@example.jp</div>
+                  </div>
+                </div>
+              </td>
+              <td style="font-family: var(--font-mono); font-size: 12px;">KUAD-20250502</td>
+              <td>2026/05/02</td>
+              <td>書道入門 + 茶の湯</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="progress-mini"><div class="progress-mini__bar" style="width: 42%;"></div></div>
+                  <span style="font-size: 11px; font-weight: 600;">42%</span>
+                </div>
+              </td>
+              <td><span class="badge badge--gold"><span class="badge__dot"></span>年額</span></td>
+              <td><span class="badge badge--success"><span class="badge__dot"></span>アクティブ</span></td>
+              <td>
+                <button class="table-action"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" style="accent-color: var(--color-konjo);" /></td>
+              <td>
+                <div class="flex items-center gap-3">
+                  <div class="avatar" style="background: var(--color-konjo);">鈴</div>
+                  <div>
+                    <div style="font-weight: 600;">鈴木 花</div>
+                    <div style="font-size: 11px; color: var(--text-muted);">hana.s@example.jp</div>
+                  </div>
+                </div>
+              </td>
+              <td style="font-family: var(--font-mono); font-size: 12px;">KUAD-20250112</td>
+              <td>2026/01/12</td>
+              <td>書道入門</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="progress-mini"><div class="progress-mini__bar" style="width: 100%; background: var(--color-matcha);"></div></div>
+                  <span style="font-size: 11px; font-weight: 600; color: var(--color-matcha);">100%</span>
+                </div>
+              </td>
+              <td><span class="badge"><span class="badge__dot"></span>買い切り</span></td>
+              <td><span class="badge badge--success"><span class="badge__dot"></span>修了</span></td>
+              <td>
+                <button class="table-action"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" style="accent-color: var(--color-konjo);" /></td>
+              <td>
+                <div class="flex items-center gap-3">
+                  <div class="avatar" style="background: var(--color-kogane);">渡</div>
+                  <div>
+                    <div style="font-weight: 600;">渡辺 京子</div>
+                    <div style="font-size: 11px; color: var(--text-muted);">kyoko.w@example.jp</div>
+                  </div>
+                </div>
+              </td>
+              <td style="font-family: var(--font-mono); font-size: 12px;">KUAD-20250413</td>
+              <td>2026/04/13</td>
+              <td>茶の湯の世界</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="progress-mini"><div class="progress-mini__bar" style="width: 28%;"></div></div>
+                  <span style="font-size: 11px; font-weight: 600;">28%</span>
+                </div>
+              </td>
+              <td><span class="badge"><span class="badge__dot"></span>買い切り</span></td>
+              <td><span class="badge badge--success"><span class="badge__dot"></span>アクティブ</span></td>
+              <td>
+                <button class="table-action"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" style="accent-color: var(--color-konjo);" /></td>
+              <td>
+                <div class="flex items-center gap-3">
+                  <div class="avatar" style="background: var(--color-ai);">高</div>
+                  <div>
+                    <div style="font-weight: 600;">高橋 雅之</div>
+                    <div style="font-size: 11px; color: var(--text-muted);">m.takahashi@example.jp</div>
+                  </div>
+                </div>
+              </td>
+              <td style="font-family: var(--font-mono); font-size: 12px;">KUAD-20250208</td>
+              <td>2026/02/08</td>
+              <td>俳句のこころ</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="progress-mini"><div class="progress-mini__bar" style="width: 18%;"></div></div>
+                  <span style="font-size: 11px; font-weight: 600;">18%</span>
+                </div>
+              </td>
+              <td><span class="badge"><span class="badge__dot"></span>月額</span></td>
+              <td><span class="badge badge--gold"><span class="badge__dot"></span>休止中</span></td>
+              <td>
+                <button class="table-action"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" style="accent-color: var(--color-konjo);" /></td>
+              <td>
+                <div class="flex items-center gap-3">
+                  <div class="avatar" style="background: var(--color-matcha);">井</div>
+                  <div>
+                    <div style="font-weight: 600;">井上 ゆきの</div>
+                    <div style="font-size: 11px; color: var(--text-muted);">yukino.i@example.jp</div>
+                  </div>
+                </div>
+              </td>
+              <td style="font-family: var(--font-mono); font-size: 12px;">KUAD-20250509</td>
+              <td>2026/05/09</td>
+              <td>体験講座</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="progress-mini"><div class="progress-mini__bar" style="width: 8%; background: var(--color-kogane);"></div></div>
+                  <span style="font-size: 11px; font-weight: 600;">8%</span>
+                </div>
+              </td>
+              <td><span class="badge badge--gold"><span class="badge__dot"></span>体験</span></td>
+              <td><span class="badge"><span class="badge__dot"></span>新規</span></td>
+              <td>
+                <button class="table-action"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" style="accent-color: var(--color-konjo);" /></td>
+              <td>
+                <div class="flex items-center gap-3">
+                  <div class="avatar" style="background: var(--color-shu);">林</div>
+                  <div>
+                    <div style="font-weight: 600;">林 一郎</div>
+                    <div style="font-size: 11px; color: var(--text-muted);">ichiro.h@example.jp</div>
+                  </div>
+                </div>
+              </td>
+              <td style="font-family: var(--font-mono); font-size: 12px;">KUAD-20241128</td>
+              <td>2025/11/28</td>
+              <td>日本建築の意匠</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="progress-mini"><div class="progress-mini__bar" style="width: 75%;"></div></div>
+                  <span style="font-size: 11px; font-weight: 600;">75%</span>
+                </div>
+              </td>
+              <td><span class="badge"><span class="badge__dot"></span>買い切り</span></td>
+              <td><span class="badge" style="background: rgba(185,74,72,0.12); color: var(--color-shu);"><span class="badge__dot"></span>要連絡</span></td>
+              <td>
+                <button class="table-action"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="flex items-center justify-between mt-4">
+          <div class="text-sm text-muted">全 347 件中 1 〜 7 件を表示</div>
+          <div class="flex items-center gap-1">
+            <button class="btn btn--ghost btn--sm" disabled style="opacity: 0.4;">前へ</button>
+            <span class="filter-chip is-active">1</span>
+            <span class="filter-chip">2</span>
+            <span class="filter-chip">3</span>
+            <span class="filter-chip">...</span>
+            <span class="filter-chip">50</span>
+            <button class="btn btn--ghost btn--sm">次へ</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    window.KUAD.mountLayout("adminStudents", { role: "admin", userInitial: "藤" });
+  </script>
+</body>
+</html>
